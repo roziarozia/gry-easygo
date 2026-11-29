@@ -340,7 +340,7 @@ export default function Konto() {
 
   return (
     <>
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <button type="button" id="egTheme" title="Tryb jasny / ciemny" aria-label="Przełącz tryb"
         style={{ position: 'fixed', top: 14, right: 14, zIndex: 50, display: 'inline-flex', alignItems: 'center', gap: 5, background: 'var(--eg-card)', border: '1.5px solid var(--eg-line)', borderRadius: 999, padding: '5px 11px', cursor: 'pointer', color: 'var(--eg-ink)', fontFamily: "'Nunito',sans-serif", fontSize: 13, fontWeight: 700, boxShadow: '0 3px 12px rgba(0,0,0,.1)' }}>
         <span id="egThemeIco">☾</span>
