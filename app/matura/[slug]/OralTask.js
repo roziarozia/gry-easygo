@@ -159,11 +159,13 @@ export default function OralTask({ slug, task: partKey }) {
                 </>
               ) : partKey === 'o_intro' ? (
                 <>
+                  <p className="ot-muted ot-count">Pytanie {qi + 1} z {questions.length}{qi === questions.length - 1 ? ' · to ostatnie pytanie' : ''}</p>
                   <p className="ot-q" lang="en">{questions[qi]}</p>
                   <div className="ot-btns">
+                    {qi > 0 && <button type="button" className="ot-btn ot-ghost" onClick={() => setQi(qi - 1)}>← Poprzednie pytanie</button>}
                     {qi < questions.length - 1
-                      ? <button type="button" className="ot-btn" onClick={() => setQi(qi + 1)}>Następne pytanie ({qi + 2}/{questions.length})</button>
-                      : <span className="ot-muted">To ostatnie pytanie.</span>}
+                      ? <button type="button" className="ot-btn" onClick={() => setQi(qi + 1)}>Następne pytanie →</button>
+                      : questions.length > 1 && <button type="button" className="ot-btn" onClick={() => setQi(0)}>Wróć do pierwszego pytania</button>}
                     <button type="button" className="ot-link" onClick={() => setShowQ(false)}>zakryj</button>
                   </div>
                 </>
@@ -222,6 +224,7 @@ const CSS = `
 .ot-timer{ display:flex; align-items:center; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid #efeae1; font-size:15.5px; }
 .ot-timer strong{ font-variant-numeric:tabular-nums; font-size:18px; }
 .ot-q{ font-size:20px; font-weight:600; margin:0 0 12px; }
+.ot-count{ margin:0 0 6px; font-size:14px; font-weight:600; }
 .ot-qs{ margin:0 0 10px; padding-left:24px; font-size:17.5px; } .ot-qs li{ margin:6px 0; }
 .ot-btn{ display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 22px; border-radius:12px; border:none; background:#ca4490; color:#fff !important; font-family:'Outfit',sans-serif; font-size:16px; font-weight:600; cursor:pointer; text-decoration:none; }
 .ot-btn:hover{ background:#b13a7e; }
