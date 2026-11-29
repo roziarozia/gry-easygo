@@ -212,7 +212,7 @@ export default function Logowanie() {
 
   return (
     <div className="eg-wrap">
-      <style>{CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="eg-shell">
         {/* LEWA KARTA — powitanie */}
         <aside className="eg-hello">
