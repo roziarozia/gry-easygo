@@ -128,6 +128,12 @@ export default function CatalogEmbed() {
     } catch (err) {}
 
     function onMsg(e) {
+      // Słuchamy tylko naszego katalogu (ta sama domena). Inne strony, aplikacja Facebooka
+      // i rozszerzenia przeglądarek też wysyłają wiadomości — często jako zwykły tekst,
+      // na którym `'x' in e.data` rzucało błędem. Obca strona nie może też kazać nam
+      // przejść pod dowolny adres (egNavigate) ani otworzyć czegoś w okienku (egOpenDemo).
+      if (e.origin !== window.location.origin) return;
+      if (!e.data || typeof e.data !== 'object') return;
       // podgląd ucznia włączony/wyłączony w katalogu (tylko wiadomości z naszej domeny)
       if (e.origin === window.location.origin && e.data && 'egStudentView' in e.data) {
         const sv = e.data.egStudentView;
