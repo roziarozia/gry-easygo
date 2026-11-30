@@ -216,6 +216,7 @@ const CSS = `
 .ot-fig{ margin:0; position:relative; }
 .ot-fig img{ display:block; width:100%; height:auto; border-radius:14px; border:1px solid #ebe6dc; }
 .ot-fig-one{ max-width:720px; margin:6px auto 4px; }
+.ot-fig-one img{ width:auto; max-width:100%; max-height:min(60vh, 480px); margin:0 auto; object-fit:contain; }
 .ot-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:8px; }
 .ot-grid .ot-fig img{ aspect-ratio:4/3; object-fit:cover; }
 .ot-num{ position:absolute; top:10px; left:10px; width:32px; height:32px; border-radius:999px; background:#1d1a22; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
