@@ -1217,6 +1217,8 @@
   .gap-tr-your{ font-weight:700; }
   .gap-tr-your.ok{ color:var(--green); }
   .gap-tr-your.bad{ color:var(--red); text-decoration:line-through; }
+  /* długie wpisy (np. przytrzymany klawisz "dddd…") łamią się w ramce, zamiast wychodzić poza planszę */
+  #gPrompt, .gap-word, .gap-answer, .gap-tr-your, .gap-tr-answer, .pv-a{ overflow-wrap:anywhere; word-break:break-word; }
   .gap-back{
     background:transparent;
     border:none;
@@ -5102,6 +5104,24 @@ async function egShowAnswerDetails(gameSlug, userId, opts){
   }
   document.addEventListener('paste', blokuj, true);
   document.addEventListener('drop', blokuj, true);
+  // Blokada "przytrzymanego klawisza": limit długości (najdłuższe odpowiedzi to całe zdania, ok. 65 znaków)
+  // i maksymalnie 3 takie same litery z rzędu – w angielskim słowie nigdy nie ma czterech.
+  var LIMIT = 120;
+  document.addEventListener('focusin', function(e){
+    var tg = e.target;
+    if(tg && tg.matches && tg.matches(SEL) && !tg.hasAttribute('maxlength')) tg.setAttribute('maxlength', String(LIMIT));
+  }, true);
+  document.addEventListener('input', function(e){
+    var tg = e.target;
+    if(!(tg && tg.matches && tg.matches(SEL))) return;
+    var v = tg.value, nv = v.replace(/([a-zA-Z])\1{3,}/g, '$1$1$1');
+    if(nv.length > LIMIT) nv = nv.slice(0, LIMIT);
+    if(nv !== v){
+      var pos = tg.selectionStart - (v.length - nv.length);
+      tg.value = nv;
+      try { tg.setSelectionRange(Math.max(0, pos), Math.max(0, pos)); } catch(_){}
+    }
+  }, true);
   // telefony: wklejanie z menu kontekstowego przychodzi jako beforeinput
   document.addEventListener('beforeinput', function(e){
     if(e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' || e.inputType === 'insertFromPasteAsQuotation') blokuj(e);
