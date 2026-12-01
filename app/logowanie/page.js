@@ -33,6 +33,7 @@ export default function Logowanie() {
   const passRef = useRef(null);
   const [inApp, setInApp] = useState(null);         // przeglądarka wbudowana w aplikację (Facebook, Instagram…): { name, android }
   const [copied, setCopied] = useState(false);
+  const [inAppHelp, setInAppHelp] = useState(false);  // podpowiedź pokazujemy dopiero po kliknięciu „Kontynuuj z Google”
   const [news, setNews] = useState(false);          // dobrowolna zgoda na newsletter (domyślnie NIE zaznaczona)
   const sbRef = useRef(null);
 
@@ -220,14 +221,14 @@ export default function Logowanie() {
 
   async function google() {
     const sb = sbRef.current;
-    if (!sb) return;
     if (inApp) {
-      // w przeglądarce aplikacji Google i tak zablokuje logowanie — zamiast tego pokaż, co zrobić
-      setMsg({ text: 'W aplikacji ' + inApp.name + ' logowanie przez Google nie działa (Google je tu blokuje). Otwórz stronę w przeglądarce (instrukcja na górze) albo załóż konto e-mailem i hasłem.', type: 'err' });
+      // w przeglądarce aplikacji Google i tak zablokuje logowanie — zamiast tego pokaż podpowiedź pod przyciskiem
+      setInAppHelp(true);
       if (analyticsEnabled) posthog.capture('oauth_blocked_in_app', { in_app: inApp.name, auth_flow: mode });
-      try { document.getElementById('egInApp').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      setTimeout(() => { try { document.getElementById('egInApp').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {} }, 50);
       return;
     }
+    if (!sb) return;
     setMsg({ text: '', type: '' });
     try {
       // Google musi wrócić na /logowanie (tu jest klient Supabase, który przechwyci token z URL
@@ -310,18 +311,6 @@ export default function Logowanie() {
                 <div className="eg-sub">{mode === 'login' ? 'Wpisz e-mail i hasło albo zaloguj się przez Google.' : 'Zajmie Ci to mniej niż minutę. Pełna wersja przez 14 dni za darmo, bez karty.'}</div>
               </div>
 
-              {inApp && (
-                <div className="eg-inapp" id="egInApp">
-                  <strong>Otwierasz stronę w aplikacji {inApp.name}</strong>
-                  <span>Logowanie przez Google tutaj nie zadziała. Otwórz stronę w {inApp.android ? 'Chrome' : 'Safari albo Chrome'} albo załóż konto <span style={{ whiteSpace: 'nowrap' }}>e-mailem</span> i hasłem poniżej. To działa wszędzie.</span>
-                  <div className="eg-inapp-btns">
-                    {inApp.android && <a className="eg-inapp-btn" href={chromeIntent()}>Otwórz w Chrome</a>}
-                    <button type="button" className={'eg-inapp-btn' + (inApp.android ? ' alt' : '')} onClick={copyLink}>{copied ? 'Skopiowano!' : 'Skopiuj link'}</button>
-                  </div>
-                  {!inApp.android && <span className="eg-inapp-small">Możesz też kliknąć trzy kropki w rogu ekranu i wybrać „Otwórz w przeglądarce”.</span>}
-                </div>
-              )}
-
               {offer && (
                 <div className="eg-offer-banner">
                   <strong>{offer.title}</strong>
@@ -398,6 +387,20 @@ export default function Logowanie() {
                 <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" /><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" /><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>
                 Kontynuuj z Google
               </button>
+              {/* Podpowiedź dla przeglądarki wbudowanej w aplikację (Facebook, Instagram…) — pojawia się
+                  dopiero po kliknięciu „Kontynuuj z Google”, bo tylko Google tam nie działa.
+                  Zakładanie konta e-mailem i hasłem działa normalnie, więc strona wygląda zwyczajnie. */}
+              {inApp && inAppHelp && (
+                <div className="eg-inapp" id="egInApp" style={{ marginTop: 14, marginBottom: 0 }}>
+                  <strong>Logowanie przez Google nie działa w aplikacji {inApp.name}</strong>
+                  <span>Załóż konto <span style={{ whiteSpace: 'nowrap' }}>e-mailem</span> i hasłem powyżej, to działa od razu. Jeśli wolisz Google, otwórz stronę w {inApp.android ? 'Chrome' : 'Safari albo Chrome'}.</span>
+                  <div className="eg-inapp-btns">
+                    {inApp.android && <a className="eg-inapp-btn" href={chromeIntent()}>Otwórz w Chrome</a>}
+                    <button type="button" className={'eg-inapp-btn' + (inApp.android ? ' alt' : '')} onClick={copyLink}>{copied ? 'Skopiowano!' : 'Skopiuj link'}</button>
+                  </div>
+                  {!inApp.android && <span className="eg-inapp-small">Możesz też kliknąć trzy kropki w rogu ekranu i wybrać „Otwórz w przeglądarce”.</span>}
+                </div>
+              )}
               <div style={{ textAlign: 'center', fontSize: 12.5, color: '#9b95a6', marginTop: 10, lineHeight: 1.5 }}>
                 Jeśli konto zostało założone przez Google, loguj się zawsze tym przyciskiem — takie konto nie ma osobnego hasła.
               </div>
