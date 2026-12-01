@@ -31,8 +31,49 @@ export default function Logowanie() {
   const [resendState, setResendState] = useState(''); // '' | 'busy' | 'ok' | 'err'
   const emailRef = useRef(null);
   const passRef = useRef(null);
+  const [inApp, setInApp] = useState(null);         // przeglądarka wbudowana w aplikację (Facebook, Instagram…): { name, android }
+  const [copied, setCopied] = useState(false);
   const [news, setNews] = useState(false);          // dobrowolna zgoda na newsletter (domyślnie NIE zaznaczona)
   const sbRef = useRef(null);
+
+  // Przeglądarka wbudowana w aplikację (Facebook, Instagram, Messenger, TikTok): Google blokuje tam
+  // logowanie („Kontynuuj z Google” nie zadziała). Pokazujemy wtedy podpowiedź, jak otworzyć stronę
+  // w zwykłej przeglądarce — albo założyć konto e-mailem i hasłem, co działa wszędzie.
+  useEffect(() => {
+    try {
+      const ua = navigator.userAgent || '';
+      let name = '';
+      if (/Instagram/i.test(ua)) name = 'Instagram';
+      else if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) name = /Messenger|MESSENGER/.test(ua) ? 'Messenger' : 'Facebook';
+      else if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) name = 'TikTok';
+      if (name) {
+        setInApp({ name, android: /Android/i.test(ua) });
+        if (analyticsEnabled) posthog.capture('login_in_app_browser', { in_app: name });
+      }
+    } catch (err) {}
+  }, []);
+
+  function copyLink() {
+    if (analyticsEnabled) posthog.capture('login_in_app_copy_link', { in_app: inApp && inApp.name });
+    const url = window.location.href;
+    const done = () => { setCopied(true); setTimeout(() => setCopied(false), 2500); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, fallback); return; }
+    } catch (err) {}
+    fallback();
+    function fallback() {
+      try {
+        const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', '');
+        t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); document.body.removeChild(t); done();
+      } catch (err) { window.prompt('Skopiuj ten link:', url); }
+    }
+  }
+
+  function chromeIntent() {
+    const l = window.location;
+    return 'intent://' + l.host + l.pathname + l.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(l.href) + ';end';
+  }
 
   // wczytaj supabase-js z CDN i utwórz klienta
   useEffect(() => {
@@ -82,8 +123,8 @@ export default function Logowanie() {
     if (params.get('powrot') === 'oferta') {
       setMode('signup');
       setOffer(rola === 'lektor'
-        ? { title: 'Zakładasz konto lektora.', text: 'Zarejestruj się poniżej (rola „Lektor” jest już wybrana). Od razu dostaniesz 14 dni pełnej wersji za darmo i możesz dodać do 5 uczniów. Wybrany plan jest zapamiętany, a płatność zacznie się dopiero po okresie próbnym.' }
-        : { title: 'Zakładasz konto indywidualne.', text: 'Zarejestruj się poniżej (rola „Uczeń” jest już wybrana). Od razu dostaniesz 14 dni pełnej wersji za darmo. Wybrany plan jest zapamiętany, a płatność zacznie się dopiero po okresie próbnym.' });
+        ? { title: 'Zakładasz konto lektora.', text: 'Zarejestruj się poniżej (rola „Lektor” jest już wybrana). Od razu dostaniesz 14 dni pełnej wersji za darmo i możesz dodać do 5 uczniów. Wybrana subskrypcja jest zapamiętana, a płatność zacznie się dopiero po okresie próbnym.' }
+        : { title: 'Zakładasz konto indywidualne.', text: 'Zarejestruj się poniżej (rola „Uczeń” jest już wybrana). Od razu dostaniesz 14 dni pełnej wersji za darmo. Wybrana subskrypcja jest zapamiętana, a płatność zacznie się dopiero po okresie próbnym.' });
     }
   }, []);
 
@@ -180,6 +221,13 @@ export default function Logowanie() {
   async function google() {
     const sb = sbRef.current;
     if (!sb) return;
+    if (inApp) {
+      // w przeglądarce aplikacji Google i tak zablokuje logowanie — zamiast tego pokaż, co zrobić
+      setMsg({ text: 'W aplikacji ' + inApp.name + ' logowanie przez Google nie działa (Google je tu blokuje). Otwórz stronę w przeglądarce (instrukcja na górze) albo załóż konto e-mailem i hasłem.', type: 'err' });
+      if (analyticsEnabled) posthog.capture('oauth_blocked_in_app', { in_app: inApp.name, auth_flow: mode });
+      try { document.getElementById('egInApp').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      return;
+    }
     setMsg({ text: '', type: '' });
     try {
       // Google musi wrócić na /logowanie (tu jest klient Supabase, który przechwyci token z URL
@@ -261,6 +309,18 @@ export default function Logowanie() {
                 <h2 className="eg-title">{mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}</h2>
                 <div className="eg-sub">{mode === 'login' ? 'Wpisz e-mail i hasło albo zaloguj się przez Google.' : 'Zajmie Ci to mniej niż minutę. Pełna wersja przez 14 dni za darmo, bez karty.'}</div>
               </div>
+
+              {inApp && (
+                <div className="eg-inapp" id="egInApp">
+                  <strong>Otwierasz stronę w aplikacji {inApp.name}</strong>
+                  <span>Logowanie przez Google tutaj nie zadziała. Otwórz stronę w {inApp.android ? 'Chrome' : 'Safari albo Chrome'} albo załóż konto <span style={{ whiteSpace: 'nowrap' }}>e-mailem</span> i hasłem poniżej. To działa wszędzie.</span>
+                  <div className="eg-inapp-btns">
+                    {inApp.android && <a className="eg-inapp-btn" href={chromeIntent()}>Otwórz w Chrome</a>}
+                    <button type="button" className={'eg-inapp-btn' + (inApp.android ? ' alt' : '')} onClick={copyLink}>{copied ? 'Skopiowano!' : 'Skopiuj link'}</button>
+                  </div>
+                  {!inApp.android && <span className="eg-inapp-small">Możesz też kliknąć trzy kropki w rogu ekranu i wybrać „Otwórz w przeglądarce”.</span>}
+                </div>
+              )}
 
               {offer && (
                 <div className="eg-offer-banner">
@@ -391,6 +451,12 @@ const CSS = `
   .eg-title{ font-family:'Outfit',sans-serif; font-weight:600; font-size:26px; letter-spacing:-.4px; margin:0 0 4px; color:var(--eg-ink); }
   .eg-sub{ color:var(--eg-muted); font-size:14.5px; }
   .eg-offer-banner{ background:#faf0f6; border:1.5px solid #f0cde1; border-radius:14px; padding:14px 16px; margin-bottom:20px; font-size:13.5px; line-height:1.5; color:var(--eg-ink); }
+  .eg-inapp{ background:#f3effc; border:1.5px solid #d9cdf3; border-radius:14px; padding:14px 16px; margin-bottom:20px; font-size:13.5px; line-height:1.5; color:var(--eg-ink); }
+  .eg-inapp strong{ display:block; color:#46307e; margin-bottom:3px; font-size:14.5px; }
+  .eg-inapp-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .eg-inapp-btn{ flex:1 1 130px; text-align:center; font-family:inherit; font-weight:700; font-size:14px; color:#fff !important; background:var(--eg-magenta); border:1.5px solid var(--eg-magenta); border-radius:10px; padding:10px 12px; cursor:pointer; text-decoration:none !important; }
+  .eg-inapp-btn.alt{ background:#fff; color:var(--eg-magenta) !important; }
+  .eg-inapp-small{ display:block; margin-top:8px; font-size:12.5px; color:#6b6880; }
   .eg-offer-banner strong{ display:block; color:var(--eg-magenta); margin-bottom:3px; font-size:14.5px; }
   .eg-tabs{ display:flex; gap:6px; background:#f4f2f8; border-radius:12px; padding:4px; margin-bottom:22px; }
   .eg-tab{ flex:1; border:none; background:transparent; font-family:inherit; font-weight:700; font-size:14.5px; color:var(--eg-muted); padding:10px; border-radius:9px; cursor:pointer; transition:background .15s, color .15s; }
