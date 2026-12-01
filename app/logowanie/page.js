@@ -128,6 +128,14 @@ export default function Logowanie() {
           options: { data: { role: role, newsletter: news, newsletter_text: NEWS_TEXT, signup_source: readSource() }, emailRedirectTo: backTarget() },
         });
         if (error) throw error;
+        // Adres jest już zarejestrowany (np. konto założone przez Google): Supabase nie zwraca wtedy błędu,
+        // tylko „pustego” użytkownika bez tożsamości. Zamiast mylącego „Sprawdź skrzynkę” mówimy wprost, co zrobić.
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setMode('login');
+          setMsg({ text: 'Konto z tym adresem już istnieje. Jeśli było zakładane przez Google, kliknij „Kontynuuj z Google” poniżej. Jeśli zakładane było z hasłem, zaloguj się hasłem (albo kliknij „Nie pamiętasz hasła?”).', type: 'err' });
+          if (analyticsEnabled) posthog.capture('signup_existing_account', { account_role: role });
+          return;
+        }
         identifyUser(data && data.user, role);
         gaEvent('sign_up', { method: 'password', account_role: role });
         if (analyticsEnabled) {
