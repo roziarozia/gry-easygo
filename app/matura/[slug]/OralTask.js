@@ -10,18 +10,30 @@ import { supabase } from '../../../lib/supabase';
 const PARTS = {
   o_intro: {
     title: 'Rozmowa wstępna',
+    time: 'ok. 2 min',
+    timeNote: '',
+    limit: 120,
     lead: 'Egzaminujący zadaje Ci kilka pytań o Ciebie, Twoje życie i zainteresowania. Odpowiadaj pełnymi zdaniami i rozwijaj odpowiedzi: dodaj powód albo przykład.',
   },
   o_role: {
     title: 'Rozmowa z odgrywaniem roli',
+    time: 'maks. 4 min',
+    timeNote: 'w tym ok. 30 s na przeczytanie polecenia',
+    limit: 240,
     lead: 'Przeczytaj opis sytuacji. W rozmowie musisz omówić wszystkie cztery kwestie. Rozmowę rozpoczyna egzaminujący.',
   },
   o_picture: {
     title: 'Opis ilustracji',
+    time: 'maks. 3 min',
+    timeNote: 'opis i odpowiedzi na trzy pytania',
+    limit: 180,
     lead: 'Opisz ilustrację, a potem odpowiedz na trzy pytania egzaminującego.',
   },
   o_stimulus: {
     title: 'Wypowiedź na podstawie materiału stymulującego',
+    time: 'maks. 5 min',
+    timeNote: 'w tym ok. 1 min na zapoznanie się z materiałem',
+    limit: 300,
     lead: 'Przeczytaj opis sytuacji i obejrzyj ilustracje. Wybierz propozycję, która Twoim zdaniem jest najlepsza, i uzasadnij swój wybór. Wyjaśnij, dlaczego odrzucasz pozostałe. Potem odpowiedz na dwa pytania egzaminującego.',
   },
 };
@@ -143,9 +155,10 @@ export default function OralTask({ slug, task: partKey }) {
             )}
 
             <div className="ot-timer">
-              <span>Stoper: <strong>{fmt(sec)}</strong></span>
+              <span>Stoper: <strong className={sec > part.limit ? 'ot-over' : ''}>{fmt(sec)}</strong></span>
               <button type="button" className="ot-btn ot-small" onClick={toggleTimer}>{running ? 'Zatrzymaj' : sec ? 'Wznów' : 'Start'}</button>
               {sec > 0 && !running && <button type="button" className="ot-link" onClick={() => setSec(0)}>wyzeruj</button>}
+              <span className="ot-limit">Na egzaminie: <strong>{part.time}</strong>{part.timeNote ? ' (' + part.timeNote + ')' : ''}</span>
             </div>
           </section>
 
@@ -222,8 +235,14 @@ const CSS = `
 .ot-num{ position:absolute; top:10px; left:10px; width:32px; height:32px; border-radius:999px; background:#1d1a22; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
 .ot-fig figcaption{ margin-top:6px; font-size:15px; font-weight:600; }
 .ot-ph{ display:flex; align-items:center; justify-content:center; text-align:center; aspect-ratio:4/3; border:2px dashed #d8d0c4; border-radius:14px; padding:14px; color:#7a7385; font-size:14.5px; background:#fbfaf6; }
-.ot-timer{ display:flex; align-items:center; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid #efeae1; font-size:15.5px; }
+.ot-timer{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid #efeae1; font-size:15.5px; }
 .ot-timer strong{ font-variant-numeric:tabular-nums; font-size:18px; }
+.ot-timer strong.ot-over{ color:#ca4490; }
+.ot-limit{ margin-left:auto; color:#6b6880; font-size:14.5px; }
+.ot-limit strong{ font-size:14.5px; color:#2b2840; }
+html.eg-dark .ot-limit{ color:#b9b6cc; }
+html.eg-dark .ot-limit strong{ color:#f1eff8; }
+@media(max-width:600px){ .ot-limit{ margin-left:0; flex-basis:100%; } }
 .ot-q{ font-size:20px; font-weight:600; margin:0 0 12px; }
 .ot-count{ margin:0 0 6px; font-size:14px; font-weight:600; }
 .ot-qs{ margin:0 0 10px; padding-left:24px; font-size:17.5px; } .ot-qs li{ margin:6px 0; }
