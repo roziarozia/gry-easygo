@@ -100,7 +100,7 @@
   .search .box{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:10px; padding:0 16px; background:var(--soft); transition:border-color .16s, background .16s; }
   .search .box:focus-within{ border-color:var(--lavender); background:var(--card); }
   .search .box svg{ flex:0 0 auto; color:var(--muted); }
-  .search input{ width:100%; border:none; background:transparent; outline:none; font-family:'Outfit',sans-serif; font-size:14.5px; color:var(--ink); padding:12px 0; }
+  .search input{ width:100%; border:none; background:transparent; outline:none; font-family:'Outfit',sans-serif; font-size:16px; color:var(--ink); padding:12px 0; }
   .search input::placeholder{ color:var(--muted); }
 
   /* filtry kategorii */
@@ -939,6 +939,7 @@ window.ewImgFallback = function(img){
   .pbar{ position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:6px; box-shadow:0 10px 30px rgba(42,39,48,.16); max-width:calc(100% - 24px); }
   .pbar[hidden]{ display:none; }
   .pbar a, .pbar button{ font-family:'Outfit',sans-serif; font-weight:700; font-size:14px; border-radius:999px; padding:9px 16px; text-decoration:none; white-space:nowrap; cursor:pointer; border:none; }
+  .pbar a, .pbar button{ min-width:0; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; }
   .pbar .pb-back{ background:var(--soft, #f7f5fa); color:var(--ink); }
   .pbar .pb-back:hover{ background:#efe9fa; }
   .pbar .pb-read{ background:var(--magenta); color:#fff; display:inline-flex; align-items:center; gap:6px; }
@@ -948,7 +949,8 @@ window.ewImgFallback = function(img){
   :root[data-theme="dark"] .pbar{ background:#221d2b; border-color:#2f2938; }
   :root[data-theme="dark"] .pbar .pb-back{ background:#2b2436; color:#ece9f2; }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .pbar{ background:#221d2b; border-color:#2f2938; } :root:not([data-theme="light"]) .pbar .pb-back{ background:#2b2436; color:#ece9f2; } }
-  @media(max-width:420px){ .pbar a, .pbar button{ font-size:13px; padding:9px 12px; } }
+  @media(max-width:420px){ .pbar{ max-width:calc(100vw - 20px); } .pbar a, .pbar button{ font-size:13px; padding:9px 12px; } }
+  @media(max-width:360px){ .pbar a, .pbar button{ font-size:12px; padding:8px 10px; } }
   body.has-pbar{ padding-bottom:84px; }
 </style>
 <div class="pbar" id="pbar" hidden>
