@@ -14,6 +14,9 @@ export default function MaturaHub() {
   const [access, setAccess] = useState('guest'); // guest | free | full
   const [isAdmin, setIsAdmin] = useState(false);
   const [isTeacher, setIsTeacher] = useState(false);
+  // Uczeń lektora (także uczeń pod-lektora) widzi zadanie z matury ustnej dopiero wtedy,
+  // gdy lektor zada mu je jako pracę domową albo zaliczy. Uczeń indywidualny widzi wszystko.
+  const [oralGate, setOralGate] = useState(false);
   const [myDone, setDone] = useState({}); // slug -> {score, max, at} — wyniki zalogowanej osoby
   const [myHw, setMyHw] = useState({}); // slug -> data ukończenia albo true — praca domowa zalogowanego ucznia
   // TECZKA LEKTORA — podgląd strony oczami ucznia (jak w katalogu na stronie głównej)
@@ -85,7 +88,7 @@ export default function MaturaHub() {
           supabase.rpc('has_full_access'),
           supabase.rpc('is_admin'),
           supabase.from('game_completions').select('game_slug,score,score_max,completed_at').eq('user_id', session.user.id),
-          supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle(),
+          supabase.from('profiles').select('role,teacher_id').eq('id', session.user.id).maybeSingle(),
           supabase.from('homework').select('game_slug,completed_at,created_at').eq('student_id', session.user.id),
         ]);
         const h = {};
@@ -94,6 +97,7 @@ export default function MaturaHub() {
         setMyHw(h);
         setHwAt(ha);
         if (pr.data && pr.data.role === 'teacher') { setIsTeacher(true); loadTeczka(session.user.id); }
+        else if (pr.data && pr.data.teacher_id) setOralGate(true);
         const admin = !!ad.data;
         setIsAdmin(admin);
         setAccess(fa.data || admin ? 'full' : 'free');
@@ -216,6 +220,10 @@ export default function MaturaHub() {
   // W podglądzie cała strona liczy wyniki oglądanego ucznia
   const done = viewing ? vDone : myDone;
   const hwMap = viewing ? vHw : myHw;
+  // Matura ustna u ucznia lektora: widać tylko to, co lektor zadał albo zaliczył.
+  // W podglądzie lektor widzi wszystko (żeby móc zadać), ale liczniki i „następne ćwiczenie” są jak u ucznia.
+  const gateOn = viewing ? true : oralGate;
+  const hiddenOral = (g) => gateOn && g.matura_section === 'speaking' && !hwMap[g.slug] && !done[g.slug];
 
   // po wczytaniu strony przewiń do działu z adresu i podświetl go na chwilę
   useEffect(() => {
@@ -240,13 +248,13 @@ export default function MaturaHub() {
   // Ćwiczenia pogrupowane: dział -> typ zadania -> lista (wg numeru)
   const grouped = useMemo(() => {
     const out = {};
-    games.filter(onLevel).forEach((g) => {
+    games.filter((g) => onLevel(g) && (viewing || !hiddenOral(g))).forEach((g) => {
       out[g.matura_section] = out[g.matura_section] || {};
       (out[g.matura_section][g.matura_task] = out[g.matura_section][g.matura_task] || []).push(g);
     });
     Object.values(out).forEach((s) => Object.values(s).forEach((l) => l.sort((a, b) => (a.exercise_no || 0) - (b.exercise_no || 0))));
     return out;
-  }, [games, level]);
+  }, [games, level, viewing, gateOn, hwMap, done]);
 
   function nextOf(list) {
     return list.find((g) => !done[g.slug]) || list[0];
@@ -254,27 +262,27 @@ export default function MaturaHub() {
 
   // „Twoje następne ćwiczenie”: kontynuacja typu, który uczeń robił ostatnio; inaczej pierwsze darmowe.
   const nextUp = useMemo(() => {
-    const mine = games.filter((g) => onLevel(g) && done[g.slug])
+    const mine = games.filter((g) => onLevel(g) && done[g.slug] && !hiddenOral(g))
       .sort((a, b) => String(done[b.slug].at).localeCompare(String(done[a.slug].at)));
     if (mine.length) {
       const last = mine[0];
       const list = ((grouped[last.matura_section] || {})[last.matura_task]) || [];
-      const n = list.find((g) => !done[g.slug]);
+      const n = list.find((g) => !done[g.slug] && !hiddenOral(g));
       if (n) return { g: n, cont: true };
     }
     for (const s of SECTIONS) {
       for (const [task] of (TASKS[level][s.id] || [])) {
         const list = (grouped[s.id] || {})[task];
         if (list && list.length) {
-          const n = list.find((g) => !done[g.slug] && !locked(g)) || list.find((g) => !done[g.slug]);
+          const n = list.find((g) => !done[g.slug] && !locked(g) && !hiddenOral(g)) || list.find((g) => !done[g.slug] && !hiddenOral(g));
           if (n) return { g: n, cont: false };
         }
       }
     }
     return null;
-  }, [games, grouped, done, level, access]);
+  }, [games, grouped, done, level, access, gateOn, hwMap]);
 
-  const mat = games.filter(onLevel);
+  const mat = games.filter((g) => onLevel(g) && !hiddenOral(g));
   const doneCount = mat.filter((g) => done[g.slug]).length;
   const drafts = isAdmin ? games.filter((g) => !g.published).length : 0;
 
@@ -533,7 +541,12 @@ export default function MaturaHub() {
                   </div>
                   {all.length > 0 && <div className="mt-box-count"><strong>{d}</strong> z {all.length}</div>}
                 </div>
-                {types.length === 0 && <p className="mt-soon">Ćwiczenia z tego działu są w przygotowaniu.</p>}
+                {s.id === 'speaking' && !viewing && oralGate && types.length === 0 ? (
+                  <p className="mt-soon">Maturę ustną ćwiczysz z lektorem. Zadania pojawią się tutaj, gdy lektor zada Ci je jako pracę domową albo zaliczy je na lekcji.</p>
+                ) : types.length === 0 && <p className="mt-soon">Ćwiczenia z tego działu są w przygotowaniu.</p>}
+                {s.id === 'speaking' && viewing && types.length > 0 && (
+                  <p className="mt-oral-note">Uczeń widzi tylko te zadania z matury ustnej, które mu zadasz albo zaliczysz.</p>
+                )}
                 {types.map(([task, label]) => {
                   const list = grouped[s.id][task];
                   const dd = list.filter((g) => done[g.slug]).length;
@@ -608,6 +621,7 @@ export default function MaturaHub() {
                           ) : r ? (r.max ? <span className="mt-vscore">{r.score}/{r.max} · {pct}%</span> : <span className="mt-vscore">{r.src === 'teacher' ? 'zaliczone przez lektora' : 'zrobione'}</span>) : <span>jeszcze nie zrobione</span>}
                           {hwv && hwv !== true && <span>· praca domowa zrobiona {new Date(hwv).toLocaleDateString('pl-PL')}</span>}
                           {!g.published && <span>· szkic</span>}
+                          {hiddenOral(g) && <span>· uczeń jeszcze tego nie widzi</span>}
                         </div>
                       </div>
                       <div className="mt-vacts">
@@ -630,6 +644,7 @@ export default function MaturaHub() {
             {teacherId && (students.length > 0 || groups.length > 0) && (
               <div className="mt-tk-hint">
                 Chcesz zadać pracę domową albo zaliczyć zadanie uczniowi? Wybierz go w teczce, a przy każdym ćwiczeniu pojawią się przyciski „Zadaj” i „Zalicz”.
+                {drawer.section === 'speaking' && ' Zadanie z matury ustnej uczeń zobaczy dopiero wtedy, gdy mu je zadasz albo zaliczysz.'}
                 <button type="button" className="mt-link" onClick={() => { setDrawer(null); window.scrollTo(0, 0); setTimeout(() => setTkOpen(true), 0); }}>Otwórz teczkę uczniów</button>
               </div>
             )}
@@ -804,6 +819,7 @@ html.eg-dark .mt-box-speaking::before{ background:#e8e6ef; }
 .mt-box-count{ font-size:14px; color:#7a7385; white-space:nowrap; }
 .mt-box-count strong{ font-family:'Playfair Display',Georgia,serif; font-size:24px; color:#1d1a22; }
 .mt-soon{ margin:16px 0; font-size:15px; color:#7a7385; }
+.mt-oral-note{ margin:10px 0 0; font-size:13.5px; line-height:1.45; color:#7a7385; }
 .mt-row{ display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid #f3efe8; }
 .mt-row:last-child{ border-bottom:none; }
 .mt-row-main{ flex:1 1 auto; min-width:0; }
@@ -993,7 +1009,7 @@ html.eg-dark body{ background:#1a1b26; }
 html.eg-dark .mt{ background:#1a1b26; color:#e8e6ef; }
 html.eg-dark .mt-nav a{ color:#a29caf; }
 html.eg-dark .mt-mast{ border-top-color:#e8e6ef; }
-html.eg-dark .mt-mast-sub, html.eg-dark .mt-num, html.eg-dark .mt-box-pl, html.eg-dark .mt-box-count, html.eg-dark .mt-row-meta, html.eg-dark .mt-soon, html.eg-dark .mt-next-stats span, html.eg-dark .mt-level, html.eg-dark .mt-legend{ color:#a29caf; }
+html.eg-dark .mt-mast-sub, html.eg-dark .mt-num, html.eg-dark .mt-box-pl, html.eg-dark .mt-box-count, html.eg-dark .mt-row-meta, html.eg-dark .mt-soon, html.eg-dark .mt-oral-note, html.eg-dark .mt-next-stats span, html.eg-dark .mt-level, html.eg-dark .mt-legend{ color:#a29caf; }
 html.eg-dark .mt-admin, html.eg-dark .mt-kicker{ background:#3a2034; color:#f08cc4; }
 html.eg-dark .mt-lead p, html.eg-dark .mt-sign, html.eg-dark .mt-tip, html.eg-dark .mt-modal p, html.eg-dark .mt-link{ color:#c4bfcf; }
 html.eg-dark .mt-next, html.eg-dark .mt-box, html.eg-dark .mt-tip, html.eg-dark .mt-modal{ background:#24263a; border-color:#363850; box-shadow:none; }
