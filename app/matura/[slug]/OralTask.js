@@ -51,6 +51,7 @@ export default function OralTask({ slug, task: partKey }) {
   const [showQ, setShowQ] = useState(false);
   const [qi, setQi] = useState(0);
   const [done, setDone] = useState(false);
+  const [gated, setGated] = useState(false); // uczeń lektora, któremu lektor jeszcze nie zadał ani nie zaliczył tego zadania
   const [msg, setMsg] = useState('');
   const [sec, setSec] = useState(0);
   const [running, setRunning] = useState(false);
@@ -71,12 +72,17 @@ export default function OralTask({ slug, task: partKey }) {
         setUser(session.user);
         let sv = null;
         try { sv = JSON.parse(sessionStorage.getItem('egSvViewing') || 'null'); } catch (e) {}
-        const pr = await supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+        const pr = await supabase.from('profiles').select('role,teacher_id').eq('id', session.user.id).maybeSingle();
         const isTeacher = pr.data && pr.data.role === 'teacher';
         const who = isTeacher && sv && sv.id && sv.id !== session.user.id ? sv.id : session.user.id;
         if (who !== session.user.id) setViewing({ id: sv.id, name: sv.name || 'Uczeń' });
         const c = await supabase.from('game_completions').select('game_slug').eq('user_id', who).eq('game_slug', slug).maybeSingle();
         setDone(!!c.data);
+        // Uczeń lektora (także pod-lektora) widzi zadanie z matury ustnej dopiero, gdy lektor je zada albo zaliczy.
+        if (!isTeacher && pr.data && pr.data.teacher_id && !c.data) {
+          const hw = await supabase.from('homework').select('game_slug').eq('student_id', session.user.id).eq('game_slug', slug).maybeSingle();
+          if (!hw.data) setGated(true);
+        }
       }
       setReady(true);
     })();
@@ -117,7 +123,16 @@ export default function OralTask({ slug, task: partKey }) {
         </div>
       )}
 
-      {!d ? (
+      {gated ? (
+        <section className="ot-card">
+          <div className="ot-k">Od redakcji</div>
+          <h2 className="ot-h">Maturę ustną ćwiczysz z lektorem</h2>
+          <p>To zadanie pojawi się u Ciebie, gdy lektor zada Ci je jako pracę domową albo zaliczy je na lekcji.</p>
+          <div className="ot-btns">
+            <a className="ot-btn" href="/matura">Wróć do matury</a>
+          </div>
+        </section>
+      ) : !d ? (
         <section className="ot-card">
           <div className="ot-k">Od redakcji</div>
           <h2 className="ot-h">Ten zestaw jest w pełnej wersji</h2>
