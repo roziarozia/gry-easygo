@@ -1950,7 +1950,7 @@
     <p class="eg-hero-tagline"><span data-i18n="Miejsce, które otwiera drzwi">Miejsce, które otwiera drzwi</span><br><span data-i18n="To co, zaczynamy przygodę z językiem angielskim?">To co, zaczynamy przygodę z językiem angielskim?</span> 🩷</p>
     <a class="eg-matura" id="egMatura" href="/matura" target="_top" hidden>
       <span class="eg-matura-h">Matura</span>
-      <span class="eg-matura-sub" data-i18n="z angielskiego · ćwiczenia jak na egzaminie">z angielskiego · ćwiczenia jak na egzaminie</span>
+      <span class="eg-matura-sub"><span style="display:block" data-i18n="podstawa i rozszerzenie">podstawa i rozszerzenie</span><span style="display:block" data-i18n="ćwiczenia jak na egzaminie">ćwiczenia jak na egzaminie</span></span>
       <span class="eg-matura-go"><span data-i18n="Zapraszamy maturzystów">Zapraszamy maturzystów</span> <span aria-hidden="true">→</span></span>
     </a>
     <a class="eg-mtk" id="egMtTicker" href="/matura" target="_top" aria-live="off"></a>
@@ -4730,6 +4730,8 @@
     'zrobione': 'done',
     'w trakcie': 'in progress',
     'Wyjdź z trybu ucznia': 'Exit student view',
+    'podstawa i rozszerzenie': 'basic and extended level',
+    'ćwiczenia jak na egzaminie': 'exam-style practice',
     'Wróć do widoku lektora': 'Back to teacher view',
     'jak to działa?': 'how does it work?',
     'Podgląd oczami ucznia': 'Viewing as a student',
@@ -5395,7 +5397,8 @@
       return q.select('id,slug,title,matura_level,matura_section').eq('matura', true).eq('exercise_no', 1)
         .in('matura_section', ['listening', 'reading', 'use', 'writing']);
     }).then(function(gry){
-      if(!gry.length) return;
+      // tuż po 15:00 automat może jeszcze publikować zadania — wtedy spróbuj ponownie za minutę
+      if(!gry.length){ tkStarted = false; setTimeout(przewijak, 60000); return; }
       var ids = gry.map(function(g){ return g.id; });
       return Promise.all([
         pobierz('listening_lines', function(q){ return q.select('game_id,position,text').in('game_id', ids).lte('position', 3).order('position', { ascending:true }); }),
