@@ -179,6 +179,16 @@
   .ls-en{ font-size:15px; color:var(--muted); font-style:italic; margin:2px 0 12px; }
   .ls-sub{ font-size:14.5px; color:var(--muted); margin:0 0 18px; }
   .ls-end-nav{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  /* zachęta dla gościa pod wynikiem: bladożółta karta, wszystko wyśrodkowane */
+  .eg-gcta{ background:#f6f1ae; border-radius:14px; padding:16px 18px; margin:14px auto 18px; max-width:420px; text-align:center; color:#2e2a33; box-sizing:border-box; }
+  .eg-gcta-h{ font-family:'Playfair Display',Georgia,serif; font-size:20px; font-weight:700; color:#ca4490; line-height:1.25; margin:0 0 6px; }
+  .eg-gcta-heart{ color:#ff5fa2; }
+  .eg-gcta-t{ font-size:14.5px; line-height:1.5; margin:0 0 12px; color:#2e2a33; }
+  .eg-gcta-btn{ display:block; background:#ca4490; color:#fff !important; text-decoration:none !important; border-radius:10px; padding:11px 14px; font-weight:700; font-size:15px; }
+  .eg-gcta-btn:hover{ background:#b23a7e; }
+  .frame.end-gcta{ aspect-ratio:auto; height:auto; max-height:none; }
+  #end .eg-gcta:not(.hidden) ~ .brand{ display:none; }
+  @media(max-width:420px){ .eg-gcta-h{ font-size:18px; } }
   .ls-end-nav .btn{ text-decoration:none; }
   .ls-script{ margin:22px 0 0; padding:16px 0 0; border-top:1px solid var(--line); text-align:left; }
   .ls-script-h{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 0 10px; }
@@ -1858,6 +1868,9 @@
     'Najedź lub kliknij podkreślone słowo, żeby zobaczyć tłumaczenie': 'Hover or tap an underlined word to see the translation',
     'Wstecz': 'Previous',
     'Jeszcze raz': 'Try again',
+    'Chcesz więcej takich ćwiczeń?': 'Want more exercises like this?',
+    'Załóż darmowe konto, a my zapiszemy Twoje wyniki. Znajdziesz je w swojej Teczce, w zakładce „Zrobione”. Przez 14 dni masz też dostęp do wszystkich ćwiczeń, bez podpinania karty do płatności.': 'Create a free account and we’ll save your scores – you’ll find them in your Folder, under “Done”. For 14 days you also get access to all exercises, with no payment card required.',
+    'Załóż konto za darmo': 'Create a free account',
     'Podpowiedź': 'Hint',
     'Zobacz wynik': 'See result',
     'Zakończ': 'Finish',
@@ -2179,6 +2192,12 @@
         <p class="ls-score" id="lsScore"></p>
         <p class="ls-en" id="lsEn"></p>
         <p class="ls-sub" id="lsSub"></p>
+        <!-- zachęta dla gościa bez konta (pokazywana tylko niezalogowanym) -->
+        <div class="eg-gcta hidden">
+        <div class="eg-gcta-h"><span data-i18n="Chcesz więcej takich ćwiczeń?">Chcesz więcej takich ćwiczeń?</span> <span class="eg-gcta-heart">&#9829;</span></div>
+        <p class="eg-gcta-t" data-i18n="Załóż darmowe konto, a my zapiszemy Twoje wyniki. Znajdziesz je w swojej Teczce, w zakładce „Zrobione”. Przez 14 dni masz też dostęp do wszystkich ćwiczeń, bez podpinania karty do płatności.">Załóż darmowe konto, a my zapiszemy Twoje wyniki. Znajdziesz je w swojej Teczce, w zakładce „Zrobione”. Przez 14 dni masz też dostęp do wszystkich ćwiczeń, bez podpinania karty do płatności.</p>
+        <a class="eg-gcta-btn" href="/logowanie?rejestracja" target="_top" data-i18n="Załóż konto za darmo">Załóż konto za darmo</a>
+      </div>
         <div class="ls-end-nav">
           <button class="btn btn-secondary" id="lsScriptBtn" data-i18n="Zobacz transkrypcję">Zobacz transkrypcję</button>
           <button class="btn btn-secondary" id="lsAgainBtn" data-i18n="Jeszcze raz">Jeszcze raz</button>
@@ -2193,6 +2212,12 @@
       <h2 class="end-title"><span class="underline">Great job!</span></h2>
       <div class="score hidden" id="score"></div>
       <p class="end-sub" id="endSub">Znasz już <span id="wordCount">0</span> nowych słówek.</p>
+      <!-- zachęta dla gościa bez konta (pokazywana tylko niezalogowanym) -->
+      <div class="eg-gcta hidden">
+        <div class="eg-gcta-h"><span data-i18n="Chcesz więcej takich ćwiczeń?">Chcesz więcej takich ćwiczeń?</span> <span class="eg-gcta-heart">&#9829;</span></div>
+        <p class="eg-gcta-t" data-i18n="Załóż darmowe konto, a my zapiszemy Twoje wyniki. Znajdziesz je w swojej Teczce, w zakładce „Zrobione”. Przez 14 dni masz też dostęp do wszystkich ćwiczeń, bez podpinania karty do płatności.">Załóż darmowe konto, a my zapiszemy Twoje wyniki. Znajdziesz je w swojej Teczce, w zakładce „Zrobione”. Przez 14 dni masz też dostęp do wszystkich ćwiczeń, bez podpinania karty do płatności.</p>
+        <a class="eg-gcta-btn" href="/logowanie?rejestracja" target="_top" data-i18n="Załóż konto za darmo">Załóż konto za darmo</a>
+      </div>
       <div class="nav">
         <button class="btn btn-secondary" id="againBtn" data-i18n="Jeszcze raz">Jeszcze raz</button>
         <a class="btn" href="/" target="_top" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" data-i18n="Inne ćwiczenia">Inne ćwiczenia</a>
@@ -2393,6 +2418,19 @@ async function markCompleted(score, scoreMax, answers){
       try { const r = await _db.auth.getSession(); session = r.data.session; } catch(e){}
     }
     window.EG_HAS_SESSION = !!session;
+    // Gość bez konta: pod wynikiem pokazujemy zachętę do założenia darmowego konta.
+    // Po rejestracji wraca na to samo ćwiczenie; „skad=wynik” pozwala policzyć kliknięcia w PostHogu.
+    if(!session){
+      try{
+        var gPath = '/';
+        try{ gPath = window.top.location.pathname || '/'; }catch(eTop){}
+        var gHref = '/logowanie?rejestracja&powrot=' + encodeURIComponent(gPath) + '&skad=wynik';
+        document.querySelectorAll('.eg-gcta').forEach(function(el){
+          el.classList.remove('hidden');
+          var a = el.querySelector('.eg-gcta-btn'); if(a) a.href = gHref;
+        });
+      }catch(eG){}
+    }
     if(session){
       // sprawdź rolę — podgląd dla lektora tylko dla roli 'teacher'
       try {
@@ -2722,6 +2760,8 @@ function show(section){
     section === slide || (section === cover && coverHasImage));
   var artgapSec = document.getElementById('artgap');
   frame.classList.toggle('reading-mode', section === readingSec);
+  // ekran końcowy z zachętą dla gościa jest wyższy — karta rośnie, żeby nic się nie ucięło
+  frame.classList.toggle('end-gcta', section === end && !window.EG_HAS_SESSION);
   frame.classList.toggle('speak-mode', section === speakSec);
   frame.classList.toggle('artgap-mode', section === artgapSec);
   frame.classList.toggle('quiz-mode', section === quizSec || section === gapSec);
