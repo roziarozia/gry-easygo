@@ -241,12 +241,20 @@ export default function WritingTask({ slug, level, isPremium }) {
                   onPaste={(e) => blokujWklejanie(e, e.clipboardData && e.clipboardData.getData('text'))}
                   onDrop={(e) => blokujWklejanie(e, e.dataTransfer && e.dataTransfer.getData('text'))} />
                 <div className="wt-status">
-                  {!user ? <span>Tekst zapisuje się tylko w tej przeglądarce. <a href={'/logowanie?powrot=' + encodeURIComponent('matura/' + slug)}>Zaloguj się</a>, żeby zapisać go na swoim koncie.</span>
+                  {!user ? <span>Tekst zapisuje się tylko w tej przeglądarce. Masz już konto? <a href={'/logowanie?powrot=' + encodeURIComponent('matura/' + slug)}>Zaloguj się</a>.</span>
                     : graded ? <span>Lektor ocenił ten tekst {sub.graded_at ? fmtTime(sub.graded_at) : ''}. Nie można go już zmieniać.</span>
                       : saveState === 'saving' ? <span>Zapisuję…</span>
                         : saveState === 'error' ? <span className="wt-err">Nie udało się zapisać. Sprawdź połączenie.</span>
                           : savedAt ? <span>Zapisano {fmtTime(savedAt)}</span> : <span>Tekst zapisuje się sam podczas pisania.</span>}
                 </div>
+                {/* Gość, który zaczął pisać: zachęta do darmowego konta, żeby tekst nie przepadł */}
+                {!user && words > 0 && (
+                  <div className="eg-gcta">
+                    <div className="eg-gcta-h">Nie strać swojego tekstu <span className="eg-gcta-heart">♥</span></div>
+                    <p className="eg-gcta-t">Na razie zapisuje się tylko w tej przeglądarce. Załóż darmowe konto, a zapiszemy go na Twoim koncie i wrócisz do niego z każdego urządzenia. Przez 14 dni masz też dostęp do wszystkich tematów, bez podpinania karty do płatności.</p>
+                    <a className="eg-gcta-btn" href={'/logowanie?rejestracja&powrot=' + encodeURIComponent('matura/' + slug) + '&skad=wypracowanie'}>Załóż konto za darmo</a>
+                  </div>
+                )}
                 {user && !graded && (
                   <div className="wt-actions">
                     {submitted && <span className="wt-pill">{hasTeacher ? 'Oddane do sprawdzenia' : 'Zapisane jako gotowe'}</span>}
@@ -354,6 +362,13 @@ html.eg-dark .wt-start{ background:#1a1b26; border-color:#41435c; color:#a29caf;
 .wt-ghost{ background:transparent; color:#1d1a22 !important; border:1.5px solid #1d1a22; }
 .wt-ghost:hover{ background:#1d1a22; color:#fff !important; }
 .wt-btns{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.eg-gcta{ background:#f6f1ae; border-radius:14px; padding:16px 18px; margin:16px auto 4px; max-width:520px; text-align:center; color:#2e2a33; }
+.eg-gcta-h{ font-family:'Playfair Display',Georgia,serif; font-size:20px; font-weight:700; color:#ca4490; line-height:1.25; margin:0 0 6px; }
+.eg-gcta-heart{ color:#ff5fa2; }
+.eg-gcta-t{ font-size:15px; line-height:1.5; margin:0 0 12px; color:#2e2a33; }
+.eg-gcta-btn{ display:block; background:#ca4490; color:#fff !important; text-decoration:none !important; border-radius:10px; padding:11px 14px; font-weight:700; font-size:15px; }
+.eg-gcta-btn:hover{ background:#b23a7e; }
+@media (max-width:420px){ .eg-gcta-h{ font-size:18px; } }
 .wt-pill{ font-size:13px; font-weight:700; color:#1e7e50; background:#eaf7f0; padding:5px 12px; border-radius:999px; }
 .wt-msg{ margin:10px 0 0; font-size:15px; font-weight:600; color:#1e7e50; }
 .wt-tip{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:9999; background:#2c2540; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; font-size:14px; padding:10px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.18); opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center; }
