@@ -36,6 +36,13 @@ export default function RootLayout({ children }) {
               "try{if(localStorage.getItem('easygo_tryb')==='dark'){document.documentElement.classList.add('eg-dark');}}catch(e){}",
           }}
         />
+        {/* Święta: od 1 grudnia do 6 stycznia klasa eg-xmas na <html> pokazuje małą czapkę na napisie EasyWonders (globals.css). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',month:'numeric',day:'numeric'}).formatToParts(new Date()),m=0,d=0;p.forEach(function(x){if(x.type==='month')m=+x.value;if(x.type==='day')d=+x.value;});if(m===12||(m===1&&d<=6))document.documentElement.classList.add('eg-xmas');}catch(e){}",
+          }}
+        />
       </head>
       <body>
         <PostHogInit />
