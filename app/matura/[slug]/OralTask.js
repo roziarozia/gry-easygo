@@ -223,7 +223,14 @@ export default function OralTask({ slug, task: partKey }) {
             <div className="ot-actions">
               {user
                 ? (done ? <span className="ot-pill">Zrobione</span> : <button type="button" className="ot-btn" onClick={markDone}>Oznacz jako zrobione</button>)
-                : <span className="ot-muted"><a href={'/logowanie?powrot=' + encodeURIComponent('matura/' + slug)}>Zaloguj się</a>, żeby zapisywać postępy.</span>}
+                : (
+                  <div className="eg-gcta">
+                    <div className="eg-gcta-h">Chcesz ćwiczyć dalej? <span className="eg-gcta-heart">♥</span></div>
+                    <p className="eg-gcta-t">Załóż darmowe konto, a zapiszemy Twoje postępy. Zrobione zadania znajdziesz w zakładce „Zrobione” na stronie głównej. Przez 14 dni masz też dostęp do wszystkich zestawów, bez podpinania karty do płatności.</p>
+                    <a className="eg-gcta-btn" href={'/logowanie?rejestracja&powrot=' + encodeURIComponent('matura/' + slug) + '&skad=ustna'}>Załóż konto za darmo</a>
+                    <p className="eg-gcta-s">Masz już konto? <a href={'/logowanie?powrot=' + encodeURIComponent('matura/' + slug)}>Zaloguj się</a></p>
+                  </div>
+                )}
               {msg && <span className="ot-msg">{msg}</span>}
             </div>
           )}
@@ -266,6 +273,15 @@ html.eg-dark .ot-limit strong{ color:#f1eff8; }
 .ot-small{ min-height:38px; padding:0 16px; font-size:14.5px; }
 .ot-ghost{ background:transparent; color:#1d1a22 !important; border:1.5px solid #1d1a22; }
 .ot-btns{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+.eg-gcta{ background:#f6f1ae; border-radius:14px; padding:16px 18px; margin:6px auto 0; max-width:520px; width:100%; text-align:center; color:#2e2a33; box-sizing:border-box; }
+.eg-gcta-h{ font-family:'Playfair Display',Georgia,serif; font-size:20px; font-weight:700; color:#ca4490; line-height:1.25; margin:0 0 6px; }
+.eg-gcta-heart{ color:#ff5fa2; }
+.eg-gcta-t{ font-size:15px; line-height:1.5; margin:0 0 12px; color:#2e2a33; }
+.eg-gcta-btn{ display:block; background:#ca4490; color:#fff !important; text-decoration:none !important; border-radius:10px; padding:11px 14px; font-weight:700; font-size:15px; }
+.eg-gcta-btn:hover{ background:#b23a7e; }
+.eg-gcta-s{ margin:10px 0 0; font-size:14px; color:#5b5666; }
+.eg-gcta-s a{ color:#ca4490; font-weight:600; }
+@media (max-width:420px){ .eg-gcta-h{ font-size:18px; } }
 .ot-link{ background:none; border:none; padding:0; font-family:inherit; font-size:14.5px; color:#7a7385; text-decoration:underline; cursor:pointer; }
 .ot-muted{ color:#7a7385; font-size:15px; margin:0 0 12px; }
 .ot-muted a{ color:#ca4490; font-weight:600; }
