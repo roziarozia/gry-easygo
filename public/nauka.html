@@ -328,6 +328,10 @@
   .rail-row:hover{ transform:translateX(2px); }
   .rail-row .exc-thumb{ flex:0 0 66px; width:66px; aspect-ratio:3/2; border-radius:8px; }
   .rail-row .rail-txt{ min-width:0; }
+  .art-rail .exc-thumb-mat{ background:#fdfbe6; } /* jaśniejszy żółty, żeby nie zlewał się z żółtym paskiem */
+  .rail-feat .exc-thumb-mat-h{ font-size:34px; } .rail-feat .exc-thumb-mat-s{ font-size:11px; }
+  .rail-row .exc-thumb-mat{ gap:2px; } .rail-row .exc-thumb-mat-h{ font-size:16px; } .rail-row .exc-thumb-mat-s{ font-size:6.5px; letter-spacing:.6px; }
+  .rail-row .exc-thumb-ph{ font-size:9px; }
   .rail-row .exc-badges{ margin-bottom:2px; gap:6px; }
   .rail-row .exc-badge{ font-size:9.5px; }
   .rail-row .rail-title{ font-size:13px; line-height:1.25; }
@@ -830,7 +834,7 @@ AAAAAA==") no-repeat center/contain; }
   function railShuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
   function railLoad(cb){
     if(railGames){ cb(railGames); return; }
-    sb.from('games').select('slug,title,cover_url,category,level,article_slug,matura,keywords')
+    sb.from('games').select('slug,title,cover_url,category,level,article_slug,matura,matura_section,keywords')
       .eq('published',true).not('cover_url','is',null).then(function(res){ railGames = res.data || []; cb(railGames); });
   }
   function railPick(a, games){
@@ -866,7 +870,16 @@ AAAAAA==") no-repeat center/contain; }
       if(!games.length) return;
       var r = railPick(a, games); if(!r.list.length) return;
       function href(g){ return g.matura ? '/matura/'+encodeURIComponent(g.slug) : '/cwiczenie/'+encodeURIComponent(g.slug); }
-      function thumb(g, w){ var u = esc(ewThumb(g.cover_url, w));
+      function thumb(g, w){
+        if(!g.cover_url){
+          if(g.matura){
+            var sec = ({listening:'Listening',reading:'Reading',use:'Use of English',writing:'Writing',speaking:'Matura ustna'})[g.matura_section] || '';
+            return '<div class="exc-thumb exc-thumb-mat"><span class="exc-thumb-mat-h">Matura</span>'
+              + (sec ? '<span class="exc-thumb-mat-s">'+esc(sec)+'</span>' : '') + '</div>';
+          }
+          return '<div class="exc-thumb exc-thumb-ph">EasyWonders</div>';
+        }
+        var u = esc(ewThumb(g.cover_url, w));
         return '<div class="exc-thumb"><div class="exc-thumb-bg" style="background-image:url('+u+')"></div>'
           + '<div class="exc-thumb-img" style="background-image:url('+u+')"></div></div>'; }
       function badges(g){
