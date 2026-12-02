@@ -6,7 +6,9 @@ import posthog from 'posthog-js';
 // w przeglądarce przez next.config.js. Ten sam token trafia do /eg-analytics.js
 // (app/eg-analytics.js/route.js, strony HTML otwierane bez ramki).
 const projectToken = process.env.POSTHOG_PROJECT_TOKEN;
-const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';
+// Dane idą przez easywonders.pl/ingest (przekierowanie w next.config.js), nie prosto do PostHoga,
+// żeby blokery reklam ich nie ucinały.
+const posthogHost = '/ingest';
 // Ten sam klucz decyzji co w ConsentPixel.js i app/eg-analytics.js/route.js
 const CONSENT_KEY = 'easygo_zgoda_cookies';
 
@@ -50,6 +52,7 @@ export function identifyLoggedInUser() {
 if (enabled) {
   posthog.init(projectToken, {
     api_host: posthogHost,
+    ui_host: 'https://eu.posthog.com',
     defaults: '2026-05-30',
     person_profiles: 'identified_only',
     capture_exceptions: true,
