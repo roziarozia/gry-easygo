@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://easywonders.pl/nauka-og.jpg.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@300&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
 <style>
   :root{
     --magenta:#ca4490; --magenta-dk:#b33a7e; --lavender:#a78dd9; --gold:#f4c94c;
@@ -179,7 +179,11 @@
   .exc-thumb{ position:relative; aspect-ratio:3/2; display:flex; align-items:center; justify-content:center; background:var(--soft); overflow:hidden; }
   .exc-thumb-bg{ position:absolute; inset:-20px; background-size:cover; background-position:center; filter:blur(16px) brightness(.97); transform:scale(1.1); }
   .exc-thumb-img{ position:absolute; inset:0; background-size:contain; background-position:center; background-repeat:no-repeat; }
-  .exc-thumb-ph{ background:linear-gradient(135deg,#a78dd9,#ca4490); color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:20px; }
+  .exc-thumb-ph{ background:#a78dd9; color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:20px; }
+  /* ćwiczenie maturalne bez okładki: żółte tło z napisem „Matura” (jak w pracy domowej ucznia) */
+  .exc-thumb-mat{ flex-direction:column; gap:6px; background:#f6f1ae; color:#1d1a22; }
+  .exc-thumb-mat-h{ font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:46px; letter-spacing:-.5px; line-height:1; }
+  .exc-thumb-mat-s{ font-family:'Outfit',sans-serif; font-weight:700; font-size:13px; letter-spacing:1.6px; text-transform:uppercase; color:#ca4490; }
   .exc-body{ padding:18px 20px 20px; }
   .exc-badges{ display:flex; gap:8px; margin-bottom:10px; }
   .exc-badge{ font-family:'Outfit',sans-serif; font-weight:700; font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
@@ -780,6 +784,10 @@ AAAAAA==") no-repeat center/contain; }
         thumb = '<div class="exc-thumb">'
           + '<div class="exc-thumb-bg" style="background-image:url('+esc(g.cover_url)+')"></div>'
           + '<div class="exc-thumb-img" style="background-image:url('+esc(g.cover_url)+')"></div></div>';
+      } else if(g && g.matura){
+        var sec = ({listening:'Listening',reading:'Reading',use:'Use of English',writing:'Writing',speaking:'Matura ustna'})[g.matura_section] || '';
+        thumb = '<div class="exc-thumb exc-thumb-mat"><span class="exc-thumb-mat-h">Matura</span>'
+          + (sec ? '<span class="exc-thumb-mat-s">'+esc(sec)+'</span>' : '') + '</div>';
       } else { thumb = '<div class="exc-thumb exc-thumb-ph">EasyWonders</div>'; }
       var lvl = (g && g.level) ? '<span class="exc-badge exc-badge-lvl">'+esc(g.level)+'</span>' : '';
       var cat = (g && g.category) ? '<span class="exc-badge exc-badge-cat">'+esc(catLabelEx(g.category))+'</span>' : '';
@@ -788,7 +796,7 @@ AAAAAA==") no-repeat center/contain; }
       box.innerHTML =
         '<div class="pr-head"><strong>Twoja kolej!</strong>'
         + '<span>Sprawdź, czy na pewno to rozumiesz:</span></div>'
-        + '<a class="exc-card" href="/cwiczenie/'+encodeURIComponent(exSlug)+'">'
+        + '<a class="exc-card" href="'+((g && g.matura) ? '/matura/' : '/cwiczenie/')+encodeURIComponent(exSlug)+'">'
         +   thumb
         +   '<div class="exc-body">'
         +     '<div class="exc-badges">'+lvl+cat+'</div>'
@@ -808,7 +816,7 @@ AAAAAA==") no-repeat center/contain; }
         + '<a class="pr-btn" href="'+esc(a.cta_link||'/?widok=cwiczenia')+'">'+esc(a.cta_label||'Przejdź do ćwiczeń')+'</a>';
     }
     if(exCache[exSlug] === false){ drawFallback(); return; }
-    sb.from('games').select('slug,title,cover_url,level,category,description,is_premium,bg').eq('slug',exSlug).eq('published',true).maybeSingle().then(function(res){
+    sb.from('games').select('slug,title,cover_url,level,category,description,is_premium,bg,matura,matura_section').eq('slug',exSlug).eq('published',true).maybeSingle().then(function(res){
       var g = res.data || null;
       if(!g){ exCache[exSlug] = false; drawFallback(); return; }
       exCache[exSlug] = g; draw(g);
