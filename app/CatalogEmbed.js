@@ -21,6 +21,17 @@ export default function CatalogEmbed() {
   // przyklejony pasek. Iframe ma wysokość całego katalogu, więc pasek w jego środku nie mógłby
   // zostać na ekranie przy przewijaniu. null = brak podglądu, tekst = imię oglądanego ucznia.
   const [svName, setSvName] = useState(null);
+  // „Jak to działa?” przy podglądzie ucznia — okienko TU (u rodzica), żeby przyciemnienie
+  // zakrywało cały ekran razem z różowym paskiem (okienko w iframe przyciemniało tylko katalog).
+  const [svHelp, setSvHelp] = useState(false);
+  useEffect(() => {
+    if (!svHelp) return;
+    const onKey = (e) => { if (e.key === 'Escape') setSvHelp(false); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [svHelp]);
+  useEffect(() => { if (!svName) setSvHelp(false); }, [svName]);
   // Pływająca plakietka filtrów: katalog (iframe) przysyła listę włączonych filtrów i pozycje
   // (dół paska „Aktywne filtry” i dół listy ćwiczeń, liczone od góry katalogu). Plakietkę pokazujemy,
   // gdy pasek zniknął już nad ekranem, a użytkownik nadal przegląda listę ćwiczeń.
@@ -214,11 +225,48 @@ export default function CatalogEmbed() {
           <span className="egsv-k">Podgląd ucznia</span>
           <span className="egsv-t">Widzisz stronę oczami: <strong>{svName}</strong></span>
           <span className="egsv-legend"><i className="egsv-done" />zrobione<i className="egsv-prog" />w trakcie</span>
+          <button type="button" className="egsv-help" onClick={() => setSvHelp(true)}>Jak to działa?</button>
           <button type="button" className="egsv-x" onClick={svExit}>Zamknij podgląd <span aria-hidden="true">×</span></button>
         </div>
       </div>
     )}
+    {svHelp && (
+      <div className="egsvm-ov" onClick={(e) => { if (e.target === e.currentTarget) setSvHelp(false); }}>
+        <div className="egsvm" role="dialog" aria-modal="true" aria-labelledby="egsvmT">
+          <button type="button" className="egsvm-x" aria-label="Zamknij" onClick={() => setSvHelp(false)}>×</button>
+          <h3 id="egsvmT">Podgląd oczami ucznia</h3>
+          <p>Widzisz katalog tak, jak wygląda dla wybranego ucznia. Twoje własne postępy wracają, gdy zamkniesz podgląd.</p>
+          <p className="egsvm-sub">Kolorowe obwódki wokół zadań pokazują postępy ucznia:</p>
+          <ul>
+            <li><i className="egsvm-sw egsv-done" />zielona – zadanie ukończone</li>
+            <li><i className="egsvm-sw egsv-prog" />lawendowa – zadanie w trakcie</li>
+            <li><i className="egsvm-sw egsvm-none" />bez obwódki – uczeń jeszcze nie zaczął</li>
+          </ul>
+          <p className="egsvm-sub">Pod każdym ćwiczeniem masz przycisk „Zadaj pracę domową”. Jednym kliknięciem zadajesz je temu uczniowi, bez wchodzenia do Panelu lektora. Kliknij go ponownie, żeby usunąć ćwiczenie z pracy domowej.</p>
+          <p className="egsvm-note">Status „w trakcie”, notatkę (np. na którym slajdzie stanęliście) i „zrobione” ustawiasz prosto na kafelku ćwiczenia albo w Panelu lektora.</p>
+        </div>
+      </div>
+    )}
     <style>{`
+.egsv-help{ min-height:40px; padding:0 4px; border:none; background:transparent; color:#fff; font-family:inherit; font-size:14.5px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.egsv-help:hover{ color:#f6f1ae; }
+.egsvm-ov{ position:fixed; inset:0; z-index:1000; background:rgba(24,20,32,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.egsvm{ position:relative; width:100%; max-width:560px; max-height:88vh; overflow:auto; box-sizing:border-box; background:#fff; color:#2a2730; border-radius:20px; padding:30px 32px 26px; box-shadow:0 24px 60px rgba(0,0,0,.25); font-family:'Outfit','Segoe UI',Arial,sans-serif; }
+.egsvm h3{ margin:0 40px 12px 0; font-size:24px; font-weight:700; }
+.egsvm p{ margin:0 0 14px; font-size:16px; line-height:1.55; }
+.egsvm .egsvm-sub{ font-weight:700; }
+.egsvm .egsvm-note{ font-size:14px; color:#6a6475; margin:0; }
+.egsvm ul{ list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:10px; font-size:16px; }
+.egsvm li{ display:flex; align-items:center; gap:12px; }
+.egsvm-sw{ flex:none; display:inline-block; width:22px; height:22px; border-radius:6px; }
+.egsvm-none{ background:#fff; border:1.5px solid #ddd8e3; box-sizing:border-box; }
+.egsvm-x{ position:absolute; top:16px; right:16px; width:38px; height:38px; border:none; border-radius:50%; background:#f4f1f7; color:#2a2730; font-size:22px; line-height:1; cursor:pointer; }
+.egsvm-x:hover{ background:#fbe6f1; color:#ca4490; }
+html.eg-dark .egsvm{ background:#221d2b; color:#ece9f2; }
+html.eg-dark .egsvm .egsvm-note{ color:#b0aabd; }
+html.eg-dark .egsvm-none{ background:#221d2b; border-color:#4a4256; }
+html.eg-dark .egsvm-x{ background:#2f2938; color:#ece9f2; }
+@media (max-width:640px){ .egsvm{ padding:24px 20px 20px; } .egsvm h3{ font-size:21px; } .egsvm p, .egsvm ul{ font-size:15px; } }
 .egsv-stick{ position:sticky; top:0; z-index:50; padding:10px 16px 0; }
 .egsv-bar{ margin:0 auto; max-width:1180px; box-sizing:border-box;
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:12px 14px 12px 18px;
