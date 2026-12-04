@@ -1112,6 +1112,8 @@
     grid-template-columns:repeat(4,1fr);
     gap:24px;
   }
+  .eg-hw-head{ grid-column:1/-1; display:flex; align-items:center; gap:10px; margin:4px 2px -8px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:20px; color:var(--eg-ink); }
+  .eg-hw-head-n{ display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; padding:0 8px; border-radius:999px; background:#ca4490; color:#fff; font-family:'Outfit',sans-serif; font-size:13.5px; font-weight:700; }
   .eg-about{ max-width:700px; margin:56px auto 0; padding:0 20px; }
   .eg-about-h{ text-align:center; font-family:'Quicksand',sans-serif; font-weight:700; font-size:clamp(22px,2.8vw,26px); color:var(--eg-ink); margin:0 0 32px; }
   .eg-about-h .eg-brand-easy{ color:var(--eg-magenta); }
@@ -3691,7 +3693,20 @@ mNsAAAAAAAAAAA==">
     var pageList = list.slice(pageStart, pageStart + perPage);
     var isLastPage = (curPage >= totalPages);
 
-    var html = pageList.map(function(g){
+    var hwTodoN = 0, hwDoneN = 0;
+    if(curStatus === 'domowa'){
+      list.forEach(function(g){ if(homeworkDone[g.slug]) hwDoneN++; else hwTodoN++; });
+    }
+    function hwHead(label, n){
+      return '<div class="eg-hw-head"><span>' + t(label) + '</span><span class="eg-hw-head-n">' + n + '</span></div>';
+    }
+    var html = pageList.map(function(g, idx){
+      var hwHeadHtml = '';
+      if(curStatus === 'domowa'){
+        var gi = pageStart + idx;
+        if(gi === 0 && hwTodoN > 0) hwHeadHtml = hwHead('Do zrobienia', hwTodoN);
+        if(gi === hwTodoN && hwDoneN > 0) hwHeadHtml = hwHead('Zrobione', hwDoneN);
+      }
       var catLabel = (g.category === 'gramatyka') ? 'gramatyka'
         : (g.category === 'kultura') ? 'kultura'
         : (g.category === 'speaking' || g.template === 'speaking') ? 'speaking'
@@ -3795,20 +3810,9 @@ mNsAAAAAAAAAAA==">
       var homework = homeworkSet[g.slug]
         ? '<span class="eg-hw" title="Praca domowa od lektora"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z" fill="currentColor"/></svg></span>'
         : '';
-      // przycisk "Zrobione" z datą — TYLKO w widoku "Praca domowa"
+      // Praca domowa odhacza się SAMA, gdy uczeń ukończy ćwiczenie (trigger w bazie na game_completions).
+      // Ręcznego przycisku „Oznacz jako zrobione” już nie ma — uczniowie klikali go przez pomyłkę.
       var doneBtn = '';
-      // w trybie podglądu ucznia NIE pokazujemy przycisku oznaczania — to tylko podgląd,
-      // żaden zapis nie może pójść na konto (zapisy idą na konto zalogowanego lektora)
-      if(curStatus === 'domowa' && homeworkSet[g.slug] && !svViewing){
-        if(homeworkDone[g.slug]){
-          var d = new Date(homeworkDone[g.slug]);
-          var dstr = d.toLocaleDateString('pl-PL', {day:'2-digit', month:'2-digit', year:'2-digit'});
-          doneBtn = '<button class="eg-done eg-done-yes" onclick="egToggleDone(\'' + g.slug + '\', false)">' +
-            '<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;margin-right:5px"><path d="M9 16.17l-3.88-3.88L3.7 13.7 9 19l12-12-1.41-1.42z" fill="currentColor"/></svg>' + t('Zrobione') + ' ' + dstr + '</button>';
-        } else {
-          doneBtn = '<button class="eg-done eg-done-no" onclick="egToggleDone(\'' + g.slug + '\', true)" data-i18n="Oznacz jako zrobione">' + t('Oznacz jako zrobione') + '</button>';
-        }
-      }
       // TECZKA: w podglądzie ucznia lektor może od razu zadać / usunąć pracę domową
       var svHwBtn = '';
       if(svViewing && svViewing.kind === 'student'){
@@ -3887,7 +3891,7 @@ mNsAAAAAAAAAAA==">
           svClass = ' eg-sv-progress';
         }
       }
-      return '<article class="eg-card' + (g.is_premium ? ' eg-premium' : '') + (homeworkSet[g.slug] ? ' eg-hw-card' : '') + (homeworkDone[g.slug] ? ' eg-hw-done' : '') + (completedSet[g.slug] ? ' eg-completed' : '') + svClass + '">' +
+      return hwHeadHtml + '<article class="eg-card' + (g.is_premium ? ' eg-premium' : '') + (homeworkSet[g.slug] ? ' eg-hw-card' : '') + (homeworkDone[g.slug] ? ' eg-hw-done' : '') + (completedSet[g.slug] ? ' eg-completed' : '') + svClass + '">' +
         '<div class="eg-thumb">' + thumb + heart + lockOverlay + homework + doneBadge + bearBadge + '</div>' +
         '<div class="eg-body">' +
           '<h3>' + esc(g.title).replace(/\s*\(part\s+([^)]+)\)/gi, '\u00A0(part\u00A0$1)') + '</h3>' +
