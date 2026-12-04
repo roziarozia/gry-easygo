@@ -24,6 +24,21 @@ export default async function HomePage() {
       publisher: { '@id': ORGANIZATION['@id'] },
     },
     { '@context': 'https://schema.org', ...ORGANIZATION },
+    // Sama marka EasyWonders z profilami w mediach społecznościowych — dzięki „sameAs” Google i asystenci AI
+    // wiedzą, że ten Instagram i ten Facebook należą do tej strony. Na stronie nic się nie zmienia.
+    {
+      '@context': 'https://schema.org', '@type': 'Organization',
+      '@id': `${SITE}/#easywonders`,
+      name: 'EasyWonders', url: SITE,
+      logo: `${SITE}/easywonders.png`,
+      description: 'Platforma z interaktywnymi ćwiczeniami do nauki angielskiego online na poziomach A1–C1: gramatyka, słownictwo, czytanki, słuchanie, konwersacje, plany nauki i materiały do matury.',
+      founder: { '@type': 'Person', name: 'Rozalia Lakhwani', alternateName: 'Rózia' },
+      parentOrganization: { '@id': ORGANIZATION['@id'] },
+      sameAs: [
+        'https://www.instagram.com/easy_wonders',
+        'https://www.facebook.com/profile.php?id=61592766433216',
+      ],
+    },
     {
       '@context': 'https://schema.org', '@type': 'ItemList',
       name: 'Ćwiczenia interaktywne do angielskiego – EasyWonders',
