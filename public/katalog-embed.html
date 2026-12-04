@@ -1112,8 +1112,15 @@
     grid-template-columns:repeat(4,1fr);
     gap:24px;
   }
-  .eg-hw-head{ grid-column:1/-1; display:flex; align-items:center; gap:10px; margin:4px 2px -8px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:20px; color:var(--eg-ink); }
-  .eg-hw-head-n{ display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:26px; padding:0 8px; border-radius:999px; background:#ca4490; color:#fff; font-family:'Outfit',sans-serif; font-size:13.5px; font-weight:700; }
+  .eg-hw-tabs{ grid-column:1/-1; display:inline-flex; justify-self:start; gap:4px; padding:4px; border-radius:12px; background:#f0ece4; }
+  .eg-hw-tabs button{ border:none; cursor:pointer; min-height:42px; padding:0 18px; border-radius:9px; background:transparent; color:#5b5566; font-family:'Outfit',sans-serif; font-size:15.5px; font-weight:500; display:inline-flex; align-items:center; gap:8px; }
+  .eg-hw-tabs button.on{ background:#ca4490; color:#fff; font-weight:700; }
+  .eg-hw-tab-n{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:rgba(0,0,0,.08); font-size:12.5px; font-weight:700; }
+  .eg-hw-tabs button.on .eg-hw-tab-n{ background:rgba(255,255,255,.25); }
+  .eg-hw-empty{ grid-column:1/-1; margin:8px 2px; font-size:16px; color:var(--eg-ink); }
+  html.eg-dark .eg-hw-tabs{ background:#2c2e44; }
+  html.eg-dark .eg-hw-tabs button{ color:#a29caf; }
+  html.eg-dark .eg-hw-tabs button.on{ background:#ca4490; color:#fff; }
   .eg-about{ max-width:700px; margin:56px auto 0; padding:0 20px; }
   .eg-about-h{ text-align:center; font-family:'Quicksand',sans-serif; font-weight:700; font-size:clamp(22px,2.8vw,26px); color:var(--eg-ink); margin:0 0 32px; }
   .eg-about-h .eg-brand-easy{ color:var(--eg-magenta); }
@@ -2707,6 +2714,7 @@ mNsAAAAAAAAAAA==">
 
   var curType = 'wszystkie';    // rodzaj: gramatyka/slownictwo/speaking/reading
   var curStatus = 'wszystkie';  // status: darmowe/platne/ulubione/domowa/zrobione/niezrobione
+  var curHwTab = 'todo';         // Praca domowa: zakładka 'todo' (Do zrobienia) / 'done' (Zrobione)
   // WIELOKROTNY WYBÓR POZIOMÓW: pusta lista = wszystkie poziomy.
   // (wcześniej był jeden curLvl='wszystkie', więc dało się zaznaczyć tylko jeden)
   var curLvls = [];
@@ -3643,15 +3651,16 @@ mNsAAAAAAAAAAA==">
         return 0;
       });
     }
-    // W widoku "Praca domowa": zrobione zadania zjeżdżają na DÓŁ listy (żeby nie zaśmiecały),
-    // niezrobione zostają u góry. Stabilne — zachowuje dotychczasową kolejność w obrębie grupy.
+    // W widoku "Praca domowa": zakładki „Do zrobienia” / „Zrobione” zamiast jednej długiej listy.
+    var hwTodoN = 0, hwDoneN = 0, hwAllN = 0;
     if(curStatus === 'domowa'){
-      list = list.map(function(g,i){ return {g:g,i:i}; }).sort(function(x,y){
-        var dx = homeworkDone[x.g.slug] ? 1 : 0;
-        var dy = homeworkDone[y.g.slug] ? 1 : 0;
-        if(dx !== dy) return dx - dy;   // niezrobione (0) przed zrobionymi (1)
-        return x.i - y.i;               // w obrębie grupy: bez zmian
-      }).map(function(o){ return o.g; });
+      hwAllN = list.length;
+      list.forEach(function(g){ if(homeworkDone[g.slug]) hwDoneN++; else hwTodoN++; });
+      list = list.filter(function(g){ return curHwTab === 'done' ? !!homeworkDone[g.slug] : !homeworkDone[g.slug]; });
+      if(curHwTab === 'done'){
+        // najświeżej zrobione na górze
+        list.sort(function(x, y){ return String(homeworkDone[y.slug] || '').localeCompare(String(homeworkDone[x.slug] || '')); });
+      }
     }
     // PIERWSZE WEJŚCIE niezalogowanego (bez filtrów, bez wyszukiwania, domyślne sortowanie):
     // przeplataj darmowe z płatnymi, żeby na wejściu nie było ściany kłódek (to odstrasza).
@@ -3693,20 +3702,7 @@ mNsAAAAAAAAAAA==">
     var pageList = list.slice(pageStart, pageStart + perPage);
     var isLastPage = (curPage >= totalPages);
 
-    var hwTodoN = 0, hwDoneN = 0;
-    if(curStatus === 'domowa'){
-      list.forEach(function(g){ if(homeworkDone[g.slug]) hwDoneN++; else hwTodoN++; });
-    }
-    function hwHead(label, n){
-      return '<div class="eg-hw-head"><span>' + t(label) + '</span><span class="eg-hw-head-n">' + n + '</span></div>';
-    }
-    var html = pageList.map(function(g, idx){
-      var hwHeadHtml = '';
-      if(curStatus === 'domowa'){
-        var gi = pageStart + idx;
-        if(gi === 0 && hwTodoN > 0) hwHeadHtml = hwHead('Do zrobienia', hwTodoN);
-        if(gi === hwTodoN && hwDoneN > 0) hwHeadHtml = hwHead('Zrobione', hwDoneN);
-      }
+    var html = pageList.map(function(g){
       var catLabel = (g.category === 'gramatyka') ? 'gramatyka'
         : (g.category === 'kultura') ? 'kultura'
         : (g.category === 'speaking' || g.template === 'speaking') ? 'speaking'
@@ -3891,7 +3887,7 @@ mNsAAAAAAAAAAA==">
           svClass = ' eg-sv-progress';
         }
       }
-      return hwHeadHtml + '<article class="eg-card' + (g.is_premium ? ' eg-premium' : '') + (homeworkSet[g.slug] ? ' eg-hw-card' : '') + (homeworkDone[g.slug] ? ' eg-hw-done' : '') + (completedSet[g.slug] ? ' eg-completed' : '') + svClass + '">' +
+      return '<article class="eg-card' + (g.is_premium ? ' eg-premium' : '') + (homeworkSet[g.slug] ? ' eg-hw-card' : '') + (homeworkDone[g.slug] ? ' eg-hw-done' : '') + (completedSet[g.slug] ? ' eg-completed' : '') + svClass + '">' +
         '<div class="eg-thumb">' + thumb + heart + lockOverlay + homework + doneBadge + bearBadge + '</div>' +
         '<div class="eg-body">' +
           '<h3>' + esc(g.title).replace(/\s*\(part\s+([^)]+)\)/gi, '\u00A0(part\u00A0$1)') + '</h3>' +
@@ -3923,6 +3919,18 @@ mNsAAAAAAAAAAA==">
       banner.style.display = 'none';
       if(sortWrap) sortWrap.style.display = 'flex';
     }
+    if(curStatus === 'domowa' && hwAllN > 0){
+      var tabs = '<div class="eg-hw-tabs" role="tablist">' +
+        '<button type="button" role="tab" data-hwtab="todo" class="' + (curHwTab === 'todo' ? 'on' : '') + '">' + t('Do zrobienia') + ' <span class="eg-hw-tab-n">' + hwTodoN + '</span></button>' +
+        '<button type="button" role="tab" data-hwtab="done" class="' + (curHwTab === 'done' ? 'on' : '') + '">' + t('Zrobione') + ' <span class="eg-hw-tab-n">' + hwDoneN + '</span></button>' +
+      '</div>';
+      if(!list.length){
+        html = '<p class="eg-hw-empty">' + (curHwTab === 'todo'
+          ? t('Wszystko zrobione! Nowe zadania od lektora pojawią się tutaj.') + ' <span style="color:#ff5fa2;">&#9829;</span>'
+          : t('Nie masz jeszcze zrobionych zadań z pracy domowej. Pojawią się tutaj, gdy ukończysz ćwiczenie.')) + '</p>';
+      }
+      html = tabs + html;
+    }
     grid.innerHTML = html;
     updateActiveFiltersBar();
     renderPagination(totalPages);
@@ -3931,7 +3939,7 @@ mNsAAAAAAAAAAA==">
     if(promo) promo.style.display = (curStatus === 'platne' && list.length && !userHasAccess) ? 'flex' : 'none';
     updateProgress();
     saveFilters();   // zapamiętaj wybory, żeby przetrwały odświeżenie / cofnięcie
-    state.style.display = list.length ? 'none' : 'block';
+    state.style.display = (list.length || (curStatus === 'domowa' && hwAllN > 0)) ? 'none' : 'block';
     if(!list.length){
       if(curStatus === 'ulubione') state.textContent = t('Nie masz jeszcze ulubionych zadań. Kliknij serduszko na zadaniu, żeby zapisać je na później.');
       else if(curStatus === 'domowa') state.textContent = t('Nie masz zadanej pracy domowej. Gdy lektor przypisze Ci zadania, pojawią się tutaj.');
@@ -3993,6 +4001,14 @@ mNsAAAAAAAAAAA==">
 
   // klik w "zobacz całą serię" (delegacja na siatce)
   grid.addEventListener('click', function(e){
+    var hwTab = e.target.closest('[data-hwtab]');
+    if(hwTab){
+      e.preventDefault();
+      curHwTab = hwTab.getAttribute('data-hwtab') === 'done' ? 'done' : 'todo';
+      curPage = 1;
+      render();
+      return;
+    }
     var heart = e.target.closest('.eg-fav');
     if(heart){
       e.preventDefault();
@@ -4040,6 +4056,7 @@ mNsAAAAAAAAAAA==">
     } else if(STATUS_CATS.indexOf(cat) !== -1){
       // klik w status: przełącz (drugi klik = wyłącz), rodzaj zostaje
       curStatus = (curStatus === cat) ? 'wszystkie' : cat;
+      if(curStatus === 'domowa') curHwTab = 'todo';
     }
     // odśwież podświetlenia: aktywne są bieżący rodzaj i status; "Wszystkie" aktywne gdy obie osie puste
     filters.querySelectorAll('button').forEach(function(b){
@@ -4925,6 +4942,8 @@ mNsAAAAAAAAAAA==">
     'Brak ćwiczeń dla dzieci w tych filtrach.': 'No exercises for kids match these filters.',
     'Ulubione': 'Favorites',
     'Zrobione': 'Done',
+    'Wszystko zrobione! Nowe zadania od lektora pojawią się tutaj.': 'All done! New tasks from your teacher will show up here.',
+    'Nie masz jeszcze zrobionych zadań z pracy domowej. Pojawią się tutaj, gdy ukończysz ćwiczenie.': 'No homework done yet. Tasks will show up here once you finish an exercise.',
     'Zrobione!': 'Done!',
     'Do zrobienia': 'To do',
     'Praca domowa': 'Homework',
