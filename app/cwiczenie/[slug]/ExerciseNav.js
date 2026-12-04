@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-// Górny pasek nawigacji na stronie ćwiczenia: logo, główne działy, Oferta, Opinie i tryb jasny/ciemny.
-// Na telefonie: logo, „Oferta” i menu w szufladzie. Pasek jest zwykłym (nieprzyklejonym) elementem
+// Górny pasek nawigacji na stronie ćwiczenia: logo, główne działy (Ćwiczenia, Matura, Plany nauki, Blog),
+// Oferta i tryb jasny/ciemny — ten sam zestaw co na blogu i w planie nauki.
+// Na telefonie: logo, „Oferta”, menu w szufladzie i pod spodem rząd z działami. Pasek jest zwykłym (nieprzyklejonym) elementem
 // renderowanym od razu z serwerem, więc nie przesuwa ramki z ćwiczeniem po załadowaniu strony.
 // Tryb ciemny: ten sam zapis co na reszcie strony (localStorage 'easygo_tryb' + klasa eg-dark),
 // a odtwarzacz w ramce dostaje informację i przełącza się od razu.
@@ -46,10 +47,10 @@ export default function ExerciseNav() {
         <a className="exn-brand" href="/" title="Strona główna"><span className="e">Easy</span><span className="w">Wonders</span></a>
         <div className="exn-links">
           <a className="exn-txt" href="/">Ćwiczenia</a>
-          <a className="exn-txt" href="/plan">Plan nauki</a>
+          <a className="exn-txt" href="/matura">Matura</a>
+          <a className="exn-txt" href="/plan">Plany nauki</a>
           <a className="exn-txt" href="/nauka">Blog</a>
           <a className="exn-pill exn-oferta" href="/oferta">Oferta</a>
-          <a className="exn-pill exn-opinie" href="/opinie">Opinie</a>
           <button type="button" className="exn-theme" onClick={toggleTheme}
             aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'} title="Jasny / ciemny">{themeIcon}</button>
         </div>
@@ -59,6 +60,12 @@ export default function ExerciseNav() {
             <span /><span /><span />
           </button>
         </div>
+        <div className="exn-sec">
+          <a href="/">Ćwiczenia</a>
+          <a href="/matura">Matura</a>
+          <a href="/plan">Plany nauki</a>
+          <a href="/nauka">Blog</a>
+        </div>
       </nav>
 
       <div className={'exn-overlay' + (open ? ' open' : '')} onClick={() => setOpen(false)} />
@@ -66,10 +73,10 @@ export default function ExerciseNav() {
         <button type="button" className="exn-close" aria-label="Zamknij" onClick={() => setOpen(false)}>&times;</button>
         <a className="exn-mbrand" href="/"><span className="e">Easy</span><span className="w">Wonders</span></a>
         <a className="exn-item" href="/"><b>Ćwiczenia</b><small>Wszystkie ćwiczenia i kategorie</small></a>
-        <a className="exn-item" href="/plan"><b>Plan nauki</b><small>Lekcja po lekcji, od A1 do C1</small></a>
+        <a className="exn-item" href="/matura"><b>Matura</b><small>Zadania maturalne z angielskiego</small></a>
+        <a className="exn-item" href="/plan"><b>Plany nauki</b><small>Lekcja po lekcji, od A1 do C1</small></a>
         <a className="exn-item" href="/nauka"><b>Blog</b><small>Wyjaśnienia gramatyki i słownictwa</small></a>
         <a className="exn-item" href="/oferta"><b>Oferta</b><small>Subskrypcja i cennik</small></a>
-        <a className="exn-item" href="/opinie"><b>Opinie</b><small>Co mówią uczniowie</small></a>
         <button type="button" className="exn-mtheme" onClick={toggleTheme}>{themeIcon}<span>Zmień motyw</span></button>
       </nav>
     </>
