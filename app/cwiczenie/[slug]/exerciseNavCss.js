@@ -9,10 +9,13 @@ export const NAV_CSS = `
 .exn-txt:hover{ color:var(--eg-magenta,#ca4490) !important; }
 .exn-pill{ font-size:13px; font-weight:700; color:#fff !important; text-decoration:none; padding:7px 16px; border-radius:999px; white-space:nowrap; }
 .exn-oferta{ background:var(--eg-magenta,#ca4490); margin-left:6px; } .exn-oferta:hover{ background:#b33a7e; }
-.exn-opinie{ background:var(--eg-gold,#f4c94c); } .exn-opinie:hover{ background:#eab827; }
 .exn-theme{ width:34px; height:34px; margin-left:4px; border-radius:999px; border:1.5px solid var(--eg-line,#eceaf2); background:var(--eg-card,#fff); color:var(--eg-ink,#2e2a33); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
 .exn-theme:hover{ border-color:#a78dd9; color:var(--eg-magenta,#ca4490); }
 .exn-mobile{ display:none; align-items:center; gap:10px; }
+.exn{ flex-wrap:wrap; }
+.exn-sec{ display:none; }
+.exn-sec a{ font-size:14px; font-weight:600; color:var(--eg-ink,#2e2a33) !important; text-decoration:none; padding:4px 0; white-space:nowrap; }
+.exn-sec a:hover{ color:var(--eg-magenta,#ca4490) !important; }
 .exn-burger{ width:38px; height:38px; border:1.5px solid var(--eg-line,#eceaf2); border-radius:10px; background:var(--eg-card,#fff); cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
 .exn-burger span{ width:18px; height:2px; background:var(--eg-ink,#2e2a33); border-radius:2px; }
 .exn-overlay{ display:none; position:fixed; inset:0; background:rgba(30,25,40,.45); z-index:150; }
@@ -30,5 +33,6 @@ export const NAV_CSS = `
   .exn{ padding:12px 16px; }
   .exn-links{ display:none; }
   .exn-mobile{ display:flex; }
+  .exn-sec{ display:flex; order:3; width:100%; justify-content:space-around; gap:10px; margin-top:8px; padding-top:9px; border-top:1px solid var(--eg-line,#eceaf2); }
 }
 `;
