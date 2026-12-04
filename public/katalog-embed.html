@@ -947,8 +947,8 @@
     background:#efeafc; border:1.5px solid var(--eg-violet); border-radius:12px;
   }
   .eg-student-mode.eg-on{ display:flex; }
-  /* na stronie głównej pasek pokazuje rodzic (przyklejony u góry ekranu) — tu zostawiamy tylko „jak to działa?” */
-  .eg-student-mode.eg-on.eg-sm-parent{ background:transparent; border-color:transparent; padding:0 4px; margin-bottom:8px; }
+  /* na stronie głównej pasek (z „Jak to działa?”) pokazuje rodzic — tu nie zostawiamy nic, żeby nad ćwiczeniami nie wisiał samotny link */
+  .eg-student-mode.eg-on.eg-sm-parent{ display:none; }
   .eg-student-mode.eg-sm-parent .eg-sm-text, .eg-student-mode.eg-sm-parent .eg-sm-legend, .eg-student-mode.eg-sm-parent .eg-sm-exit{ display:none; }
   .eg-sm-text{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; color:var(--eg-ink); }
   .eg-sm-help{
