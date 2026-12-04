@@ -1261,6 +1261,11 @@
   .eg-type-kultura{ background:#fdf0e3; color:#b5721c; }
   .eg-type-listening{ background:#fdeee2; color:#a35b1c; }
   .eg-type-writing{ background:#fbe6f1; color:#ca4490; }
+  .eg-type-art{ background:#efe9fa; color:#6b4fa0; }
+  html.eg-dark .eg-type-art{ background:#352c4a; color:#cdbdf0; }
+  .eg-thumb-art{ background:#ece6f7; }
+  .eg-art-how{ display:block; font-size:13px; color:#6b4fa0; margin:6px 0 0; line-height:1.4; }
+  html.eg-dark .eg-art-how{ color:#cdbdf0; }
   html.eg-dark .eg-type-speaking{ background:#3a2d4f; color:#cbb8e6; }
   html.eg-dark .eg-type-reading{ background:#22384f; color:#a9cdec; }
   html.eg-dark .eg-type-gramatyka{ background:#25344a; color:#a9c6ec; }
@@ -2692,6 +2697,22 @@ mNsAAAAAAAAAAA==">
     }).catch(function(){});
   }
   var homeworkSet = {}; // sluggi gier przypisanych zalogowanemu uczniowi jako praca domowa
+  // Artykuły z bloga też mogą być pracą domową: w tabeli homework mają game_slug = 'art:' + slug artykułu.
+  var artMeta = {};      // 'art:slug' -> { title, excerpt, cover_url, category, level }
+  var artAsked = {};     // 'art:slug' -> true, gdy już pytaliśmy bazę (żeby nie pytać w kółko)
+  function ensureArtMeta(){
+    var need = Object.keys(homeworkSet).filter(function(k){ return k.indexOf('art:') === 0 && !artAsked[k]; });
+    if(!need.length || typeof _sb === 'undefined' || !_sb) return;
+    need.forEach(function(k){ artAsked[k] = true; });
+    _sb.from('articles').select('slug,title,excerpt,cover_url,category,level').eq('published', true)
+      .in('slug', need.map(function(k){ return k.slice(4); }))
+      .then(function(r){
+        if(r.error || !r.data || !r.data.length) return;
+        r.data.forEach(function(a){ artMeta['art:' + a.slug] = a; });
+        try{ updateHwBadge(); }catch(e){}
+        render();
+      });
+  }
   var completedSet = {}; // sluggi ćwiczeń, które uczeń już ukończył (postępy)
   var wrSet = {};       // slug -> status wypracowania maturalnego (draft/submitted/graded)
   var hasTeacherMe = false; // czy zalogowany uczeń ma lektora (inne napisy przy wypracowaniach)
@@ -3325,7 +3346,7 @@ mNsAAAAAAAAAAA==">
     }
     var studentId = svViewing.id;
     var game = (allGames || []).filter(function(x){ return x.slug === slug; })[0];
-    var title = game ? game.title : slug;
+    var title = game ? game.title : (artMeta[slug] ? artMeta[slug].title : slug);
     if(btn) btn.disabled = true;
     var q = on
       ? _sb.from('homework').delete().eq('teacher_id', svTeacherId).eq('student_id', studentId).eq('game_slug', slug)
@@ -3582,6 +3603,40 @@ mNsAAAAAAAAAAA==">
     }
   })();
 
+  // Kafelek artykułu zadanego jako praca domowa (zaliczany sam, gdy uczeń doczyta artykuł do końca)
+  function artCardHtml(g){
+    var done = !!homeworkDone[g.slug];
+    var thumb = g.cover_url
+      ? '<div class="eg-thumb-bg" style="background-image:url(\'' + esc(g.cover_url) + '\')"></div><div class="eg-thumb-img" style="background-image:url(\'' + esc(g.cover_url) + '\')"></div>'
+      : '<div class="eg-thumb-mat eg-thumb-art"><span class="eg-thumb-mat-h">' + t('Artykuł') + '</span></div>';
+    var hwIcon = '<span class="eg-hw" title="Praca domowa od lektora"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3l9-8z" fill="currentColor"/></svg></span>';
+    var doneBadge = done
+      ? '<span class="eg-done-badge" title="' + t('Przeczytane') + '"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.4-1.4z" fill="currentColor"/></svg>' + t('Przeczytane!') + '</span>'
+      : '';
+    var svHwBtn = '';
+    if(svViewing && svViewing.kind === 'student'){
+      if(done){
+        var _hd = new Date(homeworkDone[g.slug]);
+        var _hds = _hd.toLocaleDateString(window.EG_LANG==='en'?'en-GB':'pl-PL', {day:'2-digit', month:'2-digit'});
+        svHwBtn = '<button type="button" class="eg-sv-hw eg-sv-hw-done" data-svhw="' + esc(g.slug) + '" data-on="1" title="' + t('Kliknij, aby usunąć z pracy domowej') + '">✓ ' + t('Praca domowa zrobiona') + ' ' + _hds + '</button>';
+      } else {
+        svHwBtn = '<button type="button" class="eg-sv-hw eg-sv-hw-on" data-svhw="' + esc(g.slug) + '" data-on="1" title="' + t('Kliknij, aby usunąć z pracy domowej') + '">✓ ' + t('Zadane jako praca domowa') + '</button>';
+      }
+    }
+    var title = esc(g.title || '').replace(/\s+—\s+/, ' – ');
+    return '<article class="eg-card eg-hw-card eg-art-card' + (done ? ' eg-hw-done' : '') + '">' +
+      '<div class="eg-thumb">' + thumb + hwIcon + doneBadge + '</div>' +
+      '<div class="eg-body">' +
+        '<h3>' + title + '</h3>' +
+        '<span class="eg-type eg-type-art">' + t('Artykuł') + '</span>' +
+        (done ? '' : '<span class="eg-art-how">' + t('Zaliczy się sam, gdy przeczytasz artykuł do końca.') + '</span>') +
+        '<p>' + esc(g.description || '') + '</p>' +
+        '<span class="eg-meta">' + (g.level ? esc(g.level) : '') + '</span>' +
+        '<a class="eg-play" href="/nauka/' + encodeURIComponent(g.artSlug) + '" target="_top">' + t('CZYTAJ') + '</a>' +
+        svHwBtn +
+      '</div></article>';
+  }
+
   function render(){
     var q = norm(curSearch);
     var list = allGames.filter(function(g){
@@ -3651,6 +3706,18 @@ mNsAAAAAAAAAAA==">
         return 0;
       });
     }
+    // Artykuły zadane jako praca domowa (game_slug 'art:…') — tylko w widoku „Praca domowa”
+    ensureArtMeta();
+    if(curStatus === 'domowa'){
+      Object.keys(homeworkSet).forEach(function(k){
+        var a = artMeta[k];
+        if(!a) return;
+        if(curType !== 'wszystkie' && a.category !== curType) return;
+        if(curLvls.length && curLvls.indexOf(a.level) === -1) return;
+        if(q && !searchMatch(norm(a.title) + ' ' + norm(a.excerpt), q)) return;
+        list.push({ slug:k, __art:true, title:a.title, description:a.excerpt, cover_url:a.cover_url, level:a.level, artSlug:a.slug });
+      });
+    }
     // W widoku "Praca domowa": zakładki „Do zrobienia” / „Zrobione” zamiast jednej długiej listy.
     var hwTodoN = 0, hwDoneN = 0, hwAllN = 0;
     if(curStatus === 'domowa'){
@@ -3703,6 +3770,7 @@ mNsAAAAAAAAAAA==">
     var isLastPage = (curPage >= totalPages);
 
     var html = pageList.map(function(g){
+      if(g.__art) return artCardHtml(g);
       var catLabel = (g.category === 'gramatyka') ? 'gramatyka'
         : (g.category === 'kultura') ? 'kultura'
         : (g.category === 'speaking' || g.template === 'speaking') ? 'speaking'
@@ -4492,7 +4560,7 @@ mNsAAAAAAAAAAA==">
     // nie może dawać „1” w chmurce przy pustej liście; pojawi się sam po publikacji
     var visible = {};
     (allGames || []).forEach(function(g){ visible[g.slug] = true; });
-    Object.keys(homeworkSet).forEach(function(slug){ if(!homeworkDone[slug] && visible[slug]) hwPending++; });
+    Object.keys(homeworkSet).forEach(function(slug){ if(!homeworkDone[slug] && (visible[slug] || artMeta[slug])) hwPending++; });
     var hwCloud = hwBtn.querySelector('.eg-hw-count');
     if(hwPending > 0 && egIsTeacherStudent){
       if(!hwCloud){
@@ -4945,6 +5013,10 @@ mNsAAAAAAAAAAA==">
     'Wszystko zrobione! Nowe zadania od lektora pojawią się tutaj.': 'All done! New tasks from your teacher will show up here.',
     'Nie masz jeszcze zrobionych zadań z pracy domowej. Pojawią się tutaj, gdy ukończysz ćwiczenie.': 'No homework done yet. Tasks will show up here once you finish an exercise.',
     'Zrobione!': 'Done!',
+    'Artykuł': 'Article',
+    'Przeczytane': 'Read',
+    'Przeczytane!': 'Read!',
+    'Zaliczy się sam, gdy przeczytasz artykuł do końca.': 'It will be marked as done when you read the article to the end.',
     'Do zrobienia': 'To do',
     'Praca domowa': 'Homework',
     // kategorie
