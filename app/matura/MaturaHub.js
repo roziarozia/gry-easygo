@@ -476,6 +476,13 @@ export default function MaturaHub() {
             <div className="mt-sign">Redakcja EasyWonders</div>
           </div>
           <div className="mt-next">
+            <div className="mt-next-level">
+              <span>Poziom matury:</span>
+              <div role="group" aria-label="Poziom matury" className="mt-toggle">
+                <button type="button" className={level === 'basic' ? 'on' : ''} onClick={() => chooseLevel('basic')}>Podstawa</button>
+                <button type="button" className={level === 'ext' ? 'on' : ''} onClick={() => chooseLevel('ext')}>Rozszerzenie</button>
+              </div>
+            </div>
             <div className="mt-next-k">{viewing ? 'Następne ćwiczenie ucznia' : nextUp && nextUp.cont ? 'Twoje następne ćwiczenie' : 'Zacznij tutaj'}</div>
             {nextUp ? (
               <>
@@ -514,13 +521,7 @@ export default function MaturaHub() {
 
         <div className="mt-sechead">
           <h2>Działy egzaminu</h2>
-          <div className="mt-level">
-            <span>Poziom:</span>
-            <div role="group" aria-label="Poziom matury" className="mt-toggle">
-              <button type="button" className={level === 'basic' ? 'on' : ''} onClick={() => chooseLevel('basic')}>Podstawa</button>
-              <button type="button" className={level === 'ext' ? 'on' : ''} onClick={() => chooseLevel('ext')}>Rozszerzenie</button>
-            </div>
-          </div>
+          <div className="mt-level-now">{level === 'ext' ? 'Rozszerzenie' : 'Podstawa'}</div>
         </div>
 
         <div className="mt-grid">
@@ -797,7 +798,10 @@ body{ margin:0; background:#fbfaf6; }
 .mt-level{ display:flex; align-items:center; gap:12px; font-size:15px; color:#5b5566; }
 .mt-toggle{ display:flex; background:#f0ece4; border-radius:12px; padding:4px; gap:4px; }
 .mt-toggle button{ border:none; cursor:pointer; padding:0 18px; min-height:40px; border-radius:9px; font-family:'Outfit',sans-serif; font-size:15px; font-weight:500; background:transparent; color:#5b5566; }
-.mt-toggle button.on{ background:#fff; color:#1d1a22; font-weight:700; box-shadow:0 2px 8px rgba(29,26,34,.08); }
+.mt-toggle button.on{ background:#ca4490; color:#fff; font-weight:700; box-shadow:0 2px 8px rgba(202,68,144,.25); }
+.mt-next-level{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:14px; border-bottom:1px solid #efeae1; font-size:14.5px; font-weight:600; color:#5b5566; }
+.mt-next-level .mt-toggle button{ min-height:42px; padding:0 20px; font-size:15.5px; }
+.mt-level-now{ font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.6px; color:#ca4490; padding-bottom:6px; }
 .mt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
 .mt-col{ display:flex; flex-direction:column; gap:20px; min-width:0; }
 @media (max-width:820px){ .mt-grid{ display:flex; flex-direction:column; } .mt-col{ display:contents; } }
@@ -1025,7 +1029,9 @@ html.eg-dark .mt-access p{ color:#ece6c0; }
 html.eg-dark .mt-access-k{ color:#f4c94c; }
 html.eg-dark .mt-toggle, html.eg-dark .mt-filters{ background:#2c2e44; }
 html.eg-dark .mt-toggle button, html.eg-dark .mt-filters button{ color:#a29caf; }
-html.eg-dark .mt-toggle button.on, html.eg-dark .mt-filters button.on{ background:#3a3d58; color:#fff; box-shadow:none; }
+html.eg-dark .mt-filters button.on{ background:#3a3d58; color:#fff; box-shadow:none; }
+html.eg-dark .mt-toggle button.on{ background:#ca4490; color:#fff; box-shadow:none; }
+html.eg-dark .mt-next-level{ border-color:#363850; color:#a29caf; }
 html.eg-dark .mt-bar{ background:#363850; }
 html.eg-dark .mt-tip a{ color:#f08cc4; }
 html.eg-dark .mt-overlay{ background:rgba(0,0,0,.55); }
