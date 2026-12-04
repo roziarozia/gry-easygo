@@ -520,8 +520,7 @@ export default function MaturaHub() {
         )}
 
         <div className="mt-sechead">
-          <h2>Działy egzaminu</h2>
-          <div className="mt-level-now">{level === 'ext' ? 'Rozszerzenie' : 'Podstawa'}</div>
+          <h2>Działy egzaminu <span className="mt-level-now">– {level === 'ext' ? 'rozszerzenie' : 'podstawa'}</span></h2>
         </div>
 
         <div className="mt-grid">
@@ -801,7 +800,7 @@ body{ margin:0; background:#fbfaf6; }
 .mt-toggle button.on{ background:#ca4490; color:#fff; font-weight:700; box-shadow:0 2px 8px rgba(202,68,144,.25); }
 .mt-next-level{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:14px; border-bottom:1px solid #efeae1; font-size:14.5px; font-weight:600; color:#5b5566; }
 .mt-next-level .mt-toggle button{ min-height:42px; padding:0 20px; font-size:15.5px; }
-.mt-level-now{ font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1.6px; color:#ca4490; padding-bottom:6px; }
+.mt-level-now{ color:#ca4490; white-space:nowrap; }
 .mt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
 .mt-col{ display:flex; flex-direction:column; gap:20px; min-width:0; }
 @media (max-width:820px){ .mt-grid{ display:flex; flex-direction:column; } .mt-col{ display:contents; } }
