@@ -49,7 +49,11 @@
   .nav-links{ display:flex; align-items:center; gap:8px; }
   .nav-links a{ font-family:'Outfit',sans-serif; font-size:13px; font-weight:700; color:#fff !important; text-decoration:none; padding:6px 15px; border-radius:999px; white-space:nowrap; transition:background .16s, transform .16s; }
   .nav-links a.oferta{ background:var(--magenta); } .nav-links a.oferta:hover{ background:var(--magenta-dk); transform:translateY(-1px); }
-  .nav-links a.opinie{ background:var(--gold); } .nav-links a.opinie:hover{ background:#eab827; transform:translateY(-1px); }
+  .nav{ flex-wrap:wrap; }
+  /* Skróty do reszty serwisu — ten sam zestaw co na blogu i na stronie ćwiczenia */
+  .nav-sec{ display:flex; align-items:center; gap:22px; margin:0 22px 0 auto; }
+  .nav-sec a{ font-family:'Outfit',sans-serif; font-size:14.5px; font-weight:600; color:var(--ink); text-decoration:none; padding:4px 0; border-bottom:2px solid transparent; white-space:nowrap; transition:color .15s, border-color .15s; }
+  .nav-sec a:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
   .nav-theme{ width:34px; height:34px; border-radius:999px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:4px; flex:0 0 auto; }
   .nav-theme:hover{ border-color:var(--lavender); color:var(--magenta); }
   .nav-theme .ic-sun{ display:none; } .nav-theme .ic-moon{ display:block; }
@@ -80,16 +84,23 @@
   .m-tx small{ font-size:12.5px; color:var(--muted); margin-top:2px; }
   .i-dom .m-ic{ background:linear-gradient(135deg,#b9a3e0,#a78dd9); }
   .i-oferta .m-ic{ background:linear-gradient(135deg,#d85ba3,#ca4490); }
-  .i-opinie .m-ic{ background:linear-gradient(135deg,#f4c94c,#eab827); }
+  .i-mat .m-ic{ background:#f6f1ae; color:#ca4490; }
+  .i-plan .m-ic{ background:#a78dd9; }
+  .i-blog .m-ic{ background:#f4c94c; }
   .mobile-menu.open .m-item{ animation:slidein .32s both; }
   .mobile-menu.open .m-item:nth-child(3){ animation-delay:.04s; }
   .mobile-menu.open .m-item:nth-child(4){ animation-delay:.08s; }
+  .mobile-menu.open .m-item:nth-child(5){ animation-delay:.12s; }
+  .mobile-menu.open .m-item:nth-child(6){ animation-delay:.16s; }
+  .mobile-menu.open .m-item:nth-child(7){ animation-delay:.2s; }
   @keyframes slidein{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:translateX(0); } }
   .m-close{ position:absolute; top:16px; right:16px; width:36px; height:36px; border:none; background:var(--soft); border-radius:50%; font-size:22px; color:var(--ink); cursor:pointer; line-height:1; z-index:1; }
   .m-theme{ margin-top:auto; display:flex; align-items:center; justify-content:center; gap:8px; font-size:14.5px; font-weight:700; color:var(--muted); padding:14px; border:1px solid var(--line); border-radius:14px; cursor:pointer; }
   .m-theme:active{ background:var(--soft); }
 
-  @media(max-width:720px){ .nav-links{ display:none; } .nav-mobile{ display:flex; } }
+  @media(max-width:720px){ .nav-links{ display:none; } .nav-mobile{ display:flex; }
+    .nav-sec{ order:3; width:100%; margin:10px 0 0; padding-top:9px; border-top:1px solid var(--line); justify-content:space-around; gap:10px; }
+    .nav-sec a{ font-size:14px; } }
 
   /* ===================== PLAN NAUKI ===================== */
   .pl-wrap{ max-width:760px; margin:0 auto; padding:0 16px; }
@@ -414,9 +425,14 @@ AAAAAA==") no-repeat center/contain; }
 <!-- STAŁY PASEK -->
 <nav class="nav">
   <a class="nav-brand" href="/" title="Powrót na stronę główną"><span class="e">Easy</span><span class="w">Wonders</span></a>
+  <div class="nav-sec">
+    <a href="/">Ćwiczenia</a>
+    <a href="/matura">Matura</a>
+    <a href="/plan">Plany nauki</a>
+    <a href="/nauka">Blog</a>
+  </div>
   <div class="nav-links">
     <a href="/oferta" class="oferta">Oferta</a>
-    <a href="/opinie" class="opinie">Opinie</a>
     <button class="nav-theme" id="themeToggle" title="Jasny / ciemny" aria-label="Zmień motyw">
       <svg class="ic-sun" width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <svg class="ic-moon" width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A8.5 8.5 0 1111.2 3a6.6 6.6 0 009.8 9.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -437,13 +453,21 @@ AAAAAA==") no-repeat center/contain; }
     <span class="m-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5V14h3v5.5h5V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span class="m-tx"><b>Strona główna</b><small>Ćwiczenia i kategorie</small></span>
   </a>
+  <a href="/matura" class="m-item i-mat">
+    <span class="m-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M2.5 9.5 12 5l9.5 4.5L12 14 2.5 9.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 11.5V16c1.6 1.4 3.4 2 5.5 2s3.9-.6 5.5-2v-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <span class="m-tx"><b>Matura</b><small>Zadania maturalne z angielskiego</small></span>
+  </a>
+  <a href="/plan" class="m-item i-plan">
+    <span class="m-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 5h14v15H5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 10l1.5 1.5L13 8.5M8.5 15.5l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="m-tx"><b>Plany nauki</b><small>Krok po kroku na Twoim poziomie</small></span>
+  </a>
+  <a href="/nauka" class="m-item i-blog">
+    <span class="m-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 6.5C10.5 5.5 8.5 5 6 5c-1.5 0-3 .2-4 .6v13c1-.4 2.5-.6 4-.6 2.5 0 4.5.5 6 1.5 1.5-1 3.5-1.5 6-1.5 1.5 0 3 .2 4 .6v-13c-1-.4-2.5-.6-4-.6-2.5 0-4.5.5-6 1.5zm0 0v13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+    <span class="m-tx"><b>Blog</b><small>Wyjaśnienia gramatyki i słownictwa</small></span>
+  </a>
   <a href="/oferta" class="m-item i-oferta">
     <span class="m-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16l-1.2 11a2 2 0 01-2 1.8H7.2a2 2 0 01-2-1.8L4 7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 7V5.5a3.5 3.5 0 017 0V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-    <span class="m-tx"><b>Oferta</b><small>Plany i cennik</small></span>
-  </a>
-  <a href="/opinie" class="m-item i-opinie">
-    <span class="m-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l2.6 5.3 5.9.86-4.25 4.14 1 5.86L12 17.1l-5.25 2.76 1-5.86L3.5 9.66l5.9-.86L12 3.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-    <span class="m-tx"><b>Opinie</b><small>Co mówią uczniowie</small></span>
+    <span class="m-tx"><b>Oferta</b><small>Subskrypcja i cennik</small></span>
   </a>
   <div class="m-theme" id="mThemeToggle">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A8.5 8.5 0 1111.2 3a6.6 6.6 0 009.8 9.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
