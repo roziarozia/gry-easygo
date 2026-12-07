@@ -3449,6 +3449,18 @@ function startListening(){
       document.getElementById('lsErr').textContent = '';
     }
   };
+  // ponowne kliknięcie zaznaczonej odpowiedzi (A–D) ją odznacza — uczeń może się wycofać przed sprawdzeniem
+  box.onclick = function(e){
+    var r = e.target;
+    if(!r || r.type !== 'radio' || !r.name || r.name.indexOf('lsq') !== 0 || r.disabled) return;
+    var v = parseInt(r.value, 10);
+    if(lsWybor[r.name] === v){
+      r.checked = false;
+      delete lsWybor[r.name];
+      var hb = document.querySelector('#lsText .mat-hbox[data-q="' + r.name.slice(3) + '"]');
+      if(hb) hb.value = '';
+    }
+  };
 }
 
 function sprawdzListening(){
