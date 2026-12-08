@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { supabase } from '../../../lib/supabase';
 
 // Górny pasek nawigacji na stronie ćwiczenia: logo, główne działy (Ćwiczenia, Matura, Plany nauki, Blog),
 // Oferta i tryb jasny/ciemny — ten sam zestaw co na blogu i w planie nauki.
@@ -10,6 +11,25 @@ import { useEffect, useState } from 'react';
 export default function ExerciseNav() {
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
+  // konto: null = jeszcze sprawdzamy, false = gość, obiekt = zalogowany ({ email, teacher })
+  const [acc, setAcc] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    supabase.auth.getSession().then(({ data }) => {
+      const s = data && data.session;
+      if (!s) { if (live) setAcc(false); return; }
+      supabase.from('profiles').select('role').eq('id', s.user.id).maybeSingle()
+        .then(({ data: p }) => { if (live) setAcc({ email: s.user.email || '', teacher: !!(p && p.role === 'teacher') }); },
+              () => { if (live) setAcc({ email: s.user.email || '', teacher: false }); });
+    }, () => { if (live) setAcc(false); });
+    return () => { live = false; };
+  }, []);
+
+  function logout(e) {
+    e.preventDefault();
+    supabase.auth.signOut().then(() => window.location.reload(), () => window.location.reload());
+  }
 
   useEffect(() => {
     const html = document.documentElement;
@@ -50,6 +70,10 @@ export default function ExerciseNav() {
           <a className="exn-txt" href="/matura">Matura</a>
           <a className="exn-txt" href="/plan">Plany nauki</a>
           <a className="exn-txt" href="/nauka">Blog</a>
+          {acc === false && <a className="exn-acc exn-acc-first exn-acc-login" href="/logowanie">Zaloguj się</a>}
+          {acc && acc.teacher && <a className="exn-acc exn-acc-first" href="/panel-lektora">Panel lektora</a>}
+          {acc && <a className={'exn-acc' + (acc.teacher ? '' : ' exn-acc-first')} href="/konto">Moje konto</a>}
+          {acc && <a className="exn-acc" href="#" onClick={logout}>Wyloguj</a>}
           <a className="exn-pill exn-oferta" href="/oferta">Oferta</a>
           <button type="button" className="exn-theme" onClick={toggleTheme}
             aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'} title="Jasny / ciemny">{themeIcon}</button>
@@ -77,6 +101,17 @@ export default function ExerciseNav() {
         <a className="exn-item" href="/plan"><b>Plany nauki</b><small>Lekcja po lekcji, od A1 do C1</small></a>
         <a className="exn-item" href="/nauka"><b>Blog</b><small>Wyjaśnienia gramatyki i słownictwa</small></a>
         <a className="exn-item" href="/oferta"><b>Oferta</b><small>Subskrypcja i cennik</small></a>
+        {acc === false && (
+          <div className="exn-macc"><a className="login" href="/logowanie">Zaloguj się</a></div>
+        )}
+        {acc && (
+          <div className="exn-macc">
+            <div className="exn-macc-mail">{acc.email}</div>
+            {acc.teacher && <a href="/panel-lektora">Panel lektora</a>}
+            <a href="/konto">Moje konto</a>
+            <a className="out" href="#" onClick={logout}>Wyloguj</a>
+          </div>
+        )}
         <button type="button" className="exn-mtheme" onClick={toggleTheme}>{themeIcon}<span>Zmień motyw</span></button>
       </nav>
     </>
