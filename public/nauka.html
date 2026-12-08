@@ -204,16 +204,31 @@
   .exc-play{ display:inline-flex; align-items:center; gap:7px; background:var(--magenta); color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:14.5px; padding:10px 22px; border-radius:999px; transition:background .16s; }
   .exc-card:hover .exc-play{ background:var(--magenta-dk); }
 
-  /* zaproszenie na okres próbny pod ćwiczeniem (chowane, gdy ktoś ma już pełny dostęp) */
-  .trial-box{ margin:36px auto 0; max-width:520px; text-align:center; background:#fbf8d9; border:1.5px solid #f4c94c; border-radius:18px; padding:24px 22px 26px; }
-  .trial-box .tb-title{ font-family:'Outfit',sans-serif; font-weight:700; font-size:20px; line-height:1.3; text-wrap:balance; color:var(--magenta); margin:0 0 8px; }
-  .trial-box .tb-text{ font-size:15px; line-height:1.55; color:#4a4553; margin:0 0 16px; }
-  .trial-box .tb-btn{ display:inline-block; text-decoration:none; background:var(--magenta); color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:15px; padding:12px 28px; border-radius:999px; transition:background .18s, transform .18s; }
-  .trial-box .tb-btn:hover{ background:var(--magenta-dk); transform:translateY(-1px); }
-  .trial-box.hidden{ display:none; }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .trial-box{ background:#2a2618; border-color:#8a7430; } :root:not([data-theme="light"]) .trial-box .tb-text{ color:var(--muted); } }
-  :root[data-theme="dark"] .trial-box{ background:#2a2618; border-color:#8a7430; }
-  :root[data-theme="dark"] .trial-box .tb-text{ color:var(--muted); }
+  /* „Co daje subskrypcja EasyWonders?” pod każdym artykułem — tylko dla osób bez pełnego dostępu.
+     Kolor zależy od artykułu (różowy / lawendowy / żółty / czerwony), żeby ramka nie była wszędzie taka sama. */
+  .sub-box{ --sb-bg:rgba(202,68,144,.08); --sb-acc:#ca4490; --sb-btn:#ca4490;
+    margin:36px auto 0; max-width:620px; text-align:center; background:var(--sb-bg); border-radius:14px; padding:18px 20px; font-size:16px; line-height:1.6; }
+  .sub-box.sb-lav{ --sb-bg:rgba(167,141,217,.16); --sb-acc:#7a5fb8; --sb-btn:#7a5fb8; }
+  .sub-box.sb-yel{ --sb-bg:rgba(244,201,76,.20); --sb-acc:#9a7400; --sb-btn:#b88a0e; }
+  .sub-box.sb-red{ --sb-bg:rgba(214,69,65,.09); --sb-acc:#b8322e; --sb-btn:#c23b36; }
+  .sub-box .sb-title{ margin:0 0 10px; font-weight:700; color:var(--sb-acc); }
+  .sub-box .sb-li{ margin:0 0 6px; }
+  .sub-box .sb-li b{ color:var(--sb-acc); font-weight:700; }
+  .sub-box .sb-actions{ margin:14px 0 0; }
+  .sub-box .sb-btn{ display:inline-block; background:var(--sb-btn); color:#fff !important; font-weight:700; text-decoration:none; padding:10px 22px; border-radius:99px; transition:transform .18s, filter .18s; }
+  .sub-box .sb-btn:hover{ transform:translateY(-1px); filter:brightness(.95); }
+  .sub-box .sb-more{ display:block; margin-top:10px; font-size:14px; font-weight:600; color:var(--sb-acc); text-decoration:underline; }
+  .sub-box.hidden{ display:none; }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .sub-box{ --sb-acc:#f08cc4; }
+    :root:not([data-theme="light"]) .sub-box.sb-lav{ --sb-acc:#c4b0ee; }
+    :root:not([data-theme="light"]) .sub-box.sb-yel{ --sb-acc:#f4c94c; }
+    :root:not([data-theme="light"]) .sub-box.sb-red{ --sb-acc:#f29a96; }
+  }
+  :root[data-theme="dark"] .sub-box{ --sb-acc:#f08cc4; }
+  :root[data-theme="dark"] .sub-box.sb-lav{ --sb-acc:#c4b0ee; }
+  :root[data-theme="dark"] .sub-box.sb-yel{ --sb-acc:#f4c94c; }
+  :root[data-theme="dark"] .sub-box.sb-red{ --sb-acc:#f29a96; }
 
   .art-author{ display:flex; align-items:center; gap:13px; margin:40px 0 0; padding-top:24px; border-top:1px solid var(--line); }
   .art-author img{ width:50px; height:50px; border-radius:50%; object-fit:cover; object-position:50% 40%; background:var(--soft); }
@@ -592,11 +607,8 @@ AAAAAA==") no-repeat center/contain; }
 
   <div class="practice" id="artPractice"></div>
 
-  <div class="trial-box" id="artTrial">
-    <p class="tb-title">Przetestuj EasyWonders za darmo!</p>
-    <p class="tb-text">Załóż konto i od razu masz 14 dni pełnego dostępu do wszystkich ćwiczeń, czytanek i słuchanek. Bez podpinania karty.</p>
-    <a class="tb-btn" href="/logowanie?rejestracja">Załóż konto za darmo</a>
-  </div>
+  <!-- ramkę „Co daje subskrypcja” rysuje skrypt (applySub) — tylko dla osób bez pełnego dostępu -->
+  <div class="sub-box hidden" id="artTrial"></div>
 
   <div class="art-author">
     <img src="/rozia.png" alt="Rózia">
@@ -658,16 +670,52 @@ AAAAAA==") no-repeat center/contain; }
   var SUPA_URL = 'https://svjrdyxwqznbzxqeytdn.supabase.co';
   var SUPA_KEY = 'sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ';
   var sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-  // Ramka „Przetestuj za darmo” — chowamy ją osobom, które mają już pełny dostęp (subskrypcja, lektor, founder).
-  // Kto miał już subskrypcję (także okres próbny), nie dostanie drugiego okresu próbnego — dostaje zaproszenie do powrotu.
+  // Ramka „Co daje subskrypcja EasyWonders?” pod artykułem:
+  //  - gość: pełna ramka z „14 dni za darmo” i przyciskiem „Załóż konto za darmo”,
+  //  - zalogowany bez pełnego dostępu (np. po okresie próbnym): ramka bez okresu próbnego, przycisk „Wybierz subskrypcję”,
+  //  - pełny dostęp (subskrypcja, okres próbny, lektor, founder): nie widzi żadnej ramki — także tych wpisanych w treść artykułu.
+  // Artykuły, które mają już własną ramkę w treści, nie dostają drugiej.
+  var ACCESS = null;      // null = jeszcze sprawdzamy, 'guest', 'account' (zalogowany bez dostępu), 'full'
+  var CUR_ART = null;
+  function subColor(slug){
+    var h = 0; slug = String(slug || '');
+    for(var i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+    return ['pink', 'lav', 'yel', 'red'][h % 4];
+  }
+  function applySub(a){
+    if(a) CUR_ART = a;
+    var box = document.getElementById('artTrial'); if(!box) return;
+    var embedded = [];
+    var content = document.getElementById('artContent');
+    if(content) content.querySelectorAll('div').forEach(function(d){
+      var p = d.querySelector('p');
+      if(p && /^\s*Co daje subskrypcja/i.test(p.textContent || '')) embedded.push(d);
+    });
+    var full = ACCESS === 'full';
+    embedded.forEach(function(d){ d.style.display = full ? 'none' : ''; });
+    if(ACCESS === null || full || embedded.length || !CUR_ART){ box.className = 'sub-box hidden'; box.innerHTML = ''; return; }
+    var guest = ACCESS === 'guest';
+    var li = function(t){ return '<p class="sb-li"><b>&#8226;</b> ' + t + '</p>'; };
+    box.className = 'sub-box sb-' + subColor(CUR_ART.slug);
+    box.innerHTML = '<p class="sb-title">Co daje subskrypcja EasyWonders?</p>'
+      + li('dostęp do ponad 500 ćwiczeń od A1 do C1 i do planów nauki krok po kroku')
+      + li('czytanki z klikalnym słowniczkiem i nagraniem, słuchanki, quizy oraz ćwiczenia z gramatyki i słownictwa dopasowane do Twojego poziomu')
+      + li('pytania do rozmowy z przykładowymi odpowiedziami')
+      + li('wyjaśnienie po każdej odpowiedzi, dzięki czemu z każdym zrobionym ćwiczeniem uczysz się czegoś nowego i zapamiętujesz więcej')
+      + (guest ? li('14 dni za darmo, bez podawania karty') : '')
+      + '<p class="sb-actions">'
+      + (guest
+          ? '<a class="sb-btn" href="/logowanie?rejestracja">Załóż konto za darmo</a><a class="sb-more" href="/oferta">Zobacz ceny</a>'
+          : '<a class="sb-btn" href="/oferta">Wybierz subskrypcję</a>')
+      + '</p>';
+  }
   try{
     sb.auth.getSession().then(function(res){
       var ses = res && res.data ? res.data.session : null;
-      if(!ses) return;                                   // gość: zostaje „14 dni za darmo”
+      if(!ses){ ACCESS = 'guest'; applySub(); return; }
       sb.rpc('has_full_access').then(function(r){
-        var t = document.getElementById('artTrial'); if(!t) return;
         if(r && r.data === true){
-          t.classList.add('hidden');
+          ACCESS = 'full'; applySub();
           // Ktoś z pełnym dostępem nie potrzebuje „Oferty” — zamiast tego „Jak to działa?” (opis platformy pod cenami).
           document.querySelectorAll('a[href="/oferta"]').forEach(function(el){
             el.setAttribute('href', '/oferta#jak-to-dziala');
@@ -677,17 +725,10 @@ AAAAAA==") no-repeat center/contain; }
           });
           return;
         }
-        sb.from('profiles').select('subscription_status,trial_started_at').eq('id', ses.user.id).single().then(function(pr){
-          if(pr && pr.data && (pr.data.subscription_status || pr.data.trial_started_at)){
-            t.querySelector('.tb-title').textContent = 'Wróć do pełnego dostępu';
-            t.querySelector('.tb-text').textContent = 'Wszystkie ćwiczenia, czytanki i słuchanki czekają na Ciebie. Wybierz subskrypcję i ucz się dalej bez ograniczeń.';
-            t.querySelector('.tb-btn').textContent = 'Zobacz ofertę';
-            t.querySelector('.tb-btn').setAttribute('href', '/oferta');
-          }
-        });
-      });
-    });
-  }catch(e){}
+        ACCESS = 'account'; applySub();
+      }, function(){ ACCESS = 'account'; applySub(); });
+    }, function(){ ACCESS = 'guest'; applySub(); });
+  }catch(e){ ACCESS = 'guest'; }
 
   var ALL = [];
   var curCat = 'all';
