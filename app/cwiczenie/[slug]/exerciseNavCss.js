@@ -28,6 +28,16 @@ export const NAV_CSS = `
 .exn-item:hover{ background:var(--eg-card-soft,#faf7fb); border-left-color:var(--eg-magenta,#ca4490); }
 .exn-item b{ font-size:16px; font-weight:700; color:var(--eg-ink,#2e2a33); line-height:1.2; }
 .exn-item small{ font-size:12.5px; color:var(--eg-muted,#7d7788); margin-top:2px; }
+.exn-acc{ font-size:14px; font-weight:600; color:var(--eg-muted,#7d7788) !important; text-decoration:none; padding:7px 8px; white-space:nowrap; }
+.exn-acc:hover{ color:var(--eg-magenta,#ca4490) !important; }
+.exn-acc-login{ color:var(--eg-magenta,#ca4490) !important; font-weight:700; }
+.exn-acc-first{ margin-left:10px; padding-left:16px; border-left:1px solid var(--eg-line,#eceaf2); border-radius:0; }
+.exn-macc{ display:flex; flex-direction:column; gap:2px; border-top:1px solid var(--eg-line,#eceaf2); padding-top:10px; margin-top:6px; }
+.exn-macc-mail{ font-size:12.5px; color:var(--eg-muted,#7d7788); padding:0 14px 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.exn-macc a{ display:block; text-decoration:none; padding:10px 14px; border-radius:12px; font-size:15.5px; font-weight:700; color:var(--eg-ink,#2e2a33); }
+.exn-macc a:hover{ background:var(--eg-card-soft,#faf7fb); }
+.exn-macc a.login{ color:var(--eg-magenta,#ca4490); }
+.exn-macc a.out{ color:var(--eg-muted,#7d7788); font-weight:600; }
 .exn-mtheme{ margin-top:auto; display:flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-size:14.5px; font-weight:700; color:var(--eg-muted,#7d7788); padding:14px; border:1px solid var(--eg-line,#eceaf2); border-radius:14px; background:none; cursor:pointer; }
 @media (max-width:820px){
   .exn{ padding:12px 16px; }
