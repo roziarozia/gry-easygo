@@ -676,7 +676,7 @@ AAAAAA==") no-repeat center/contain; }
   //  - pełny dostęp (subskrypcja, okres próbny, lektor, founder): nie widzi żadnej ramki — także tych wpisanych w treść artykułu.
   // Artykuły, które mają już własną ramkę w treści, nie dostają drugiej.
   var ACCESS = null;      // null = jeszcze sprawdzamy, 'guest', 'account' (zalogowany bez dostępu), 'full'
-  var CUR_ART = null;
+  var CUR_ART = (window.__EW_SSR__ && window.__EW_ARTICLE__) || null;
   function subColor(slug){
     var h = 0; slug = String(slug || '');
     for(var i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
@@ -1033,7 +1033,7 @@ AAAAAA==") no-repeat center/contain; }
     document.getElementById('artCoverSlot').innerHTML = a.cover_url
       ? ('<img class="art-cover" src="'+esc(ewThumb(a.cover_url,1200))+'" data-o="'+esc(a.cover_url)+'" onerror="ewImgFallback(this)" alt="'+esc(a.title)+'">')
       : '<div class="art-cover-ph">EasyWonders</div>';
-    renderPractice(a);
+    renderPractice(a); applySub(a);
     document.body.classList.add('art-open'); renderRail(a);
     document.title = a.title + ' | EasyWonders';
     listView.classList.add('hidden');
@@ -1081,12 +1081,13 @@ AAAAAA==") no-repeat center/contain; }
         // artykuł przyszedł już gotowy z serwera (adres /nauka/slug) - nie rysujemy go drugi raz,
         // dociągamy tylko kafelek "Wypróbuj!"
         var pre = window.__EW_ARTICLE__;
-        if(pre){ var ex = ALL.find(function(x){ return x.slug===pre.slug; }); if(ex){ for(var k in pre){ ex[k]=pre[k]; } } else ALL.push(pre); renderPractice(pre); document.body.classList.add('art-open'); renderRail(pre); }
+        if(pre){ var ex = ALL.find(function(x){ return x.slug===pre.slug; }); if(ex){ for(var k in pre){ ex[k]=pre[k]; } } else ALL.push(pre); renderPractice(pre); applySub(pre); document.body.classList.add('art-open'); renderRail(pre); }
       } else if(slug){ openArticle(slug, false); } else { renderGrid(); }
     });
 })();
 </script>
 <!-- Analityka (baner cookies, GA4, PostHog) – ten sam skrypt i ta sama zgoda co reszta strony -->
+<script src="/ew-account.js"></script>
 <script src="/eg-analytics.js" defer></script>
 <script>
 /* BANER: pasek ćwiczeń przewija się sam (po 2 z każdego rodzaju, losowo), pauza po najechaniu myszką */
