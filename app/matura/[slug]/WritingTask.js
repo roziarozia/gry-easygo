@@ -5,8 +5,10 @@ import { WRITING_CRITERIA } from '../maturaData';
 
 // Wypowiedź pisemna (Writing). Uczeń pisze tekst, który zapisuje się sam (autozapis).
 // Gdy ma lektora, oddaje tekst do sprawdzenia; bez lektora tekst po prostu zostaje na jego koncie.
-// Dopóki lektor nie oceni, uczeń może poprawiać. Lektor ocenia w podglądzie ucznia (teczka),
-// wpisując punkty w 4 kryteriach maturalnych i komentarz. Zapis i ocena idą tylko przez funkcje w bazie.
+// Uczeń może poprawiać tekst przed oceną i także po niej: po ocenie klika „Popraw tekst”, poprawia i oddaje
+// poprawioną wersję (poprzednie punkty i komentarz widzi dalej, aż lektor oceni ponownie).
+// Lektor ocenia w podglądzie ucznia (teczka), wpisując punkty w 4 kryteriach maturalnych i komentarz.
+// Zapis i ocena idą tylko przez funkcje w bazie.
 
 function countWords(t) {
   const s = (t || '').trim();
@@ -32,6 +34,11 @@ export default function WritingTask({ slug, level, isPremium }) {
   const [pasteTip, setPasteTip] = useState(false); // dymek „wklejanie wyłączone”
   const pasteTimer = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [revising, setRevising] = useState(false); // uczeń poprawia tekst po ocenie
+  const [tEdit, setTEdit] = useState(false);   // lektor wkleja / wpisuje tekst ucznia
+  const [tBody, setTBody] = useState('');
+  const [tMsg, setTMsg] = useState('');
+  const areaRef = useRef(null);
   const [scores, setScores] = useState({});
   const [feedback, setFeedback] = useState('');
   const [gradeMsg, setGradeMsg] = useState('');
@@ -89,7 +96,8 @@ export default function WritingTask({ slug, level, isPremium }) {
 
   const graded = sub && sub.status === 'graded';
   const submitted = sub && sub.status === 'submitted';
-  const canEdit = !viewing && !graded && !noAccess;
+  const canEdit = !viewing && (!graded || revising) && !noAccess;
+  const hadGrade = !!(sub && sub.score !== null && sub.score !== undefined && sub.score_max);
 
   async function save(final) {
     if (!user) return { ok: false, error: 'not_logged_in' };
@@ -138,6 +146,7 @@ export default function WritingTask({ slug, level, isPremium }) {
       return;
     }
     try { localStorage.removeItem(localKey); } catch (e) {}
+    setRevising(false);
     setMsg(hasTeacher ? 'Oddane! Lektor zobaczy Twój tekst w teczce. Do czasu oceny możesz go jeszcze poprawiać.' : 'Zapisane na Twoim koncie. Możesz do niego wrócić w każdej chwili.');
   }
 
@@ -156,6 +165,20 @@ export default function WritingTask({ slug, level, isPremium }) {
     if (r.error || !d.ok) { setGradeMsg('Nie udało się zapisać oceny. Spróbuj ponownie.'); return; }
     setSub((prev) => ({ ...prev, status: 'graded', scores: clean, score: d.score, score_max: d.score_max, feedback, graded_at: new Date().toISOString() }));
     setGradeMsg('Ocena zapisana. Uczeń zobaczy punkty i komentarz pod swoim tekstem.');
+  }
+
+  // Lektor wkleja tekst ucznia (np. z kartki albo z maila) — tekst trafia do ucznia jako oddany do sprawdzenia.
+  async function onTeacherSave() {
+    setTMsg('');
+    if (!countWords(tBody)) { setTMsg('Najpierw wklej albo wpisz tekst ucznia.'); return; }
+    setBusy(true);
+    const r = await supabase.rpc('writing_teacher_save', { p_student: viewing.id, p_slug: slug, p_body: tBody });
+    setBusy(false);
+    const d = r.data || {};
+    if (r.error || !d.ok) { setTMsg(d.error === 'no_rights' ? 'To nie jest Twój uczeń.' : 'Nie udało się zapisać tekstu. Spróbuj ponownie.'); return; }
+    setSub((prev) => ({ ...(prev || {}), body: d.body, word_count: d.word_count, status: 'submitted', updated_at: d.updated_at, submitted_at: d.updated_at }));
+    setTEdit(false);
+    setTMsg('Tekst zapisany na koncie ucznia jako oddany. Możesz go teraz ocenić.');
   }
 
   function exitView() {
@@ -232,17 +255,40 @@ export default function WritingTask({ slug, level, isPremium }) {
             </div>
 
             {viewing ? (
-              sub && sub.body ? <div className="wt-read">{task.start && <span className="wt-given">{task.start}{'\n'}</span>}{sub.body}</div> : <p className="wt-muted">Uczeń jeszcze nie zaczął pisać tego tekstu.</p>
+              <>
+                {tEdit ? (
+                  <>
+                    <textarea className="wt-area" lang="en" spellCheck={false} value={tBody} onChange={(e) => setTBody(e.target.value)}
+                      placeholder="Wklej albo wpisz tutaj tekst ucznia…" aria-label="Tekst ucznia" autoFocus />
+                    <div className="wt-actions">
+                      <button type="button" className="wt-btn" disabled={busy} onClick={onTeacherSave}>Zapisz tekst ucznia</button>
+                      <button type="button" className="wt-btn wt-ghost" onClick={() => { setTEdit(false); setTMsg(''); }}>Anuluj</button>
+                    </div>
+                    <p className="wt-muted">Tekst zastąpi to, co uczeń ma teraz w tym zadaniu, i trafi do niego jako oddany do sprawdzenia.</p>
+                  </>
+                ) : (
+                  <>
+                    {sub && sub.body ? <div className="wt-read">{task.start && <span className="wt-given">{task.start}{'\n'}</span>}{sub.body}</div> : <p className="wt-muted">Uczeń jeszcze nie zaczął pisać tego tekstu.</p>}
+                    <div className="wt-actions">
+                      <button type="button" className="wt-btn wt-ghost" onClick={() => { setTBody((sub && sub.body) || ''); setTEdit(true); setTMsg(''); }}>
+                        {sub && sub.body ? 'Wklej lub popraw tekst ucznia' : 'Wklej tekst ucznia'}
+                      </button>
+                    </div>
+                  </>
+                )}
+                {tMsg && <p className="wt-msg">{tMsg}</p>}
+              </>
             ) : (
               <>
                 {task.start && <div className="wt-start" lang="en" aria-label="Początek wypowiedzi">{task.start}</div>}
-                <textarea className={'wt-area' + (task.start ? ' wt-area-cont' : '')} lang="en" spellCheck={false} value={body} readOnly={!canEdit}
+                <textarea ref={areaRef} className={'wt-area' + (task.start ? ' wt-area-cont' : '')} lang="en" spellCheck={false} value={body} readOnly={!canEdit}
                   onChange={(e) => onChange(e.target.value)} placeholder={task.start ? 'Pisz dalej…' : 'Zacznij pisać tutaj…'} aria-label="Twój tekst"
                   onPaste={(e) => blokujWklejanie(e, e.clipboardData && e.clipboardData.getData('text'))}
                   onDrop={(e) => blokujWklejanie(e, e.dataTransfer && e.dataTransfer.getData('text'))} />
                 <div className="wt-status">
                   {!user ? <span>Tekst zapisuje się tylko w tej przeglądarce. Masz już konto? <a href={'/logowanie?powrot=' + encodeURIComponent('matura/' + slug)}>Zaloguj się</a>.</span>
-                    : graded ? <span>Lektor ocenił ten tekst {sub.graded_at ? fmtTime(sub.graded_at) : ''}. Nie można go już zmieniać.</span>
+                    : graded && !revising ? <span>Lektor ocenił ten tekst {sub.graded_at ? fmtTime(sub.graded_at) : ''}. Możesz go poprawić i oddać jeszcze raz.</span>
+                    : graded && revising ? <span>Poprawiasz tekst po ocenie. Zmiany zapisują się same, a gdy skończysz, oddaj poprawioną wersję.</span>
                       : saveState === 'saving' ? <span>Zapisuję…</span>
                         : saveState === 'error' ? <span className="wt-err">Nie udało się zapisać. Sprawdź połączenie.</span>
                           : savedAt ? <span>Zapisano {fmtTime(savedAt)}</span> : <span>Tekst zapisuje się sam podczas pisania.</span>}
@@ -255,11 +301,18 @@ export default function WritingTask({ slug, level, isPremium }) {
                     <a className="eg-gcta-btn" href={'/logowanie?rejestracja&powrot=' + encodeURIComponent('matura/' + slug) + '&skad=wypracowanie'}>Załóż konto za darmo</a>
                   </div>
                 )}
-                {user && !graded && (
+                {user && graded && !revising && (
+                  <div className="wt-actions">
+                    <button type="button" className="wt-btn" onClick={() => { setRevising(true); setMsg(''); setTimeout(() => { try { areaRef.current && areaRef.current.focus(); } catch (e) {} }, 50); }}>
+                      Popraw tekst
+                    </button>
+                  </div>
+                )}
+                {user && (!graded || revising) && (
                   <div className="wt-actions">
                     {submitted && <span className="wt-pill">{hasTeacher ? 'Oddane do sprawdzenia' : 'Zapisane jako gotowe'}</span>}
                     <button type="button" className="wt-btn" disabled={busy} onClick={onFinal}>
-                      {hasTeacher ? (submitted ? 'Oddaj poprawioną wersję' : 'Oddaj do sprawdzenia') : (submitted ? 'Zapisz zmiany' : 'Zapisz jako gotowe')}
+                      {hasTeacher ? (submitted || hadGrade ? 'Oddaj poprawioną wersję' : 'Oddaj do sprawdzenia') : (submitted ? 'Zapisz zmiany' : 'Zapisz jako gotowe')}
                     </button>
                   </div>
                 )}
@@ -270,10 +323,10 @@ export default function WritingTask({ slug, level, isPremium }) {
           </section>
 
           {/* Ocena: uczeń widzi ją po sprawdzeniu, lektor wystawia ją w podglądzie */}
-          {graded && !viewing && (
+          {hadGrade && !viewing && (
             <section className="wt-card wt-grade">
               <div className="wt-head">
-                <div className="wt-k">Ocena lektora</div>
+                <div className="wt-k">{graded ? 'Ocena lektora' : 'Poprzednia ocena lektora'}</div>
                 <div className="wt-total">{sub.score}<small>/{sub.score_max}</small></div>
               </div>
               <table className="wt-crit"><tbody>
@@ -311,7 +364,7 @@ export default function WritingTask({ slug, level, isPremium }) {
                   <div className="wt-actions">
                     <button type="button" className="wt-btn" disabled={busy} onClick={onGrade}>{graded ? 'Zapisz zmiany w ocenie' : 'Zapisz ocenę'}</button>
                   </div>
-                  <p className="wt-muted">Po zapisaniu oceny uczeń nie może już zmieniać tekstu. Punkty pojawią się też w Panelu lektora.</p>
+                  <p className="wt-muted">Uczeń zobaczy punkty i komentarz. Może też poprawić tekst i oddać go jeszcze raz – wtedy znowu pojawi się jako „do sprawdzenia”. Punkty widać też w Panelu lektora.</p>
                   {gradeMsg && <p className="wt-msg">{gradeMsg}</p>}
                 </>
               )}
