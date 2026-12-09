@@ -43,7 +43,7 @@ export async function GET() {
   out.push('');
   out.push('> EasyWonders (easywonders.pl) to polska platforma z interaktywnymi ćwiczeniami do nauki języka angielskiego online, na poziomach od A1 do C1. Uczniowie od razu widzą wynik i wyjaśnienie każdej odpowiedzi. Do ćwiczeń są darmowe artykuły z wyjaśnieniami gramatyki i słownictwa po polsku. Serwis prowadzi szkoła językowa EasyGo English (easygo-english.pl).');
   out.push('');
-  out.push(`Liczba ćwiczeń: ${games.length}. Liczba artykułów: ${articles.length}. Część ćwiczeń jest darmowa, pełny dostęp daje subskrypcja dla uczniów albo konto dla lektorów (z zadawaniem prac domowych i śledzeniem postępów uczniów). Materiały przydają się do samodzielnej nauki, przygotowania do matury i egzaminu ósmoklasisty oraz na lekcjach z lektorem.`);
+  out.push(`Liczba ćwiczeń: ${games.length + matura.length} (w tym ${matura.length} zadań maturalnych). Liczba artykułów: ${articles.length}. Część ćwiczeń jest darmowa, pełny dostęp daje subskrypcja dla uczniów albo konto dla lektorów (z zadawaniem prac domowych i śledzeniem postępów uczniów). Materiały przydają się do samodzielnej nauki, przygotowania do matury i egzaminu ósmoklasisty oraz na lekcjach z lektorem.`);
   out.push('');
   out.push('## Najważniejsze strony');
   out.push('');
@@ -53,6 +53,20 @@ export async function GET() {
   out.push(`- [Oferta](${SITE}/oferta): subskrypcja dla uczniów i konta dla lektorów (prace domowe, postępy uczniów)`);
   if (matura.length) out.push(`- [Matura z angielskiego](${SITE}/matura): ćwiczenia wzorowane na arkuszach maturalnych (Listening, Reading, Use of English, Writing, matura ustna) na poziomie podstawowym i rozszerzonym, z poleceniami jak na maturze`);
   out.push(`- [Opinie](${SITE}/opinie): opinie użytkowników`);
+  out.push('');
+
+  // Krótkie odpowiedzi na typowe pytania — asystenci AI chętnie je cytują.
+  // UWAGA: ceny są wpisane na sztywno; przy zmianie cennika na /oferta zmienić też tutaj.
+  out.push('## Najczęstsze pytania');
+  out.push('');
+  out.push('- **Dla kogo jest EasyWonders?** Dla osób, które uczą się angielskiego samodzielnie (od A1 do C1), dla uczniów przygotowujących się do matury i egzaminu ósmoklasisty oraz dla lektorów i szkół, które chcą zadawać uczniom ćwiczenia online i śledzić ich postępy.');
+  out.push('- **W jakim języku są wyjaśnienia?** Po polsku. Na niższych poziomach (A1–B1) polecenia i wyjaśnienia są po polsku i po angielsku, na wyższych (B2–C1) głównie po angielsku. Artykuły z teorią są po polsku.');
+  out.push(`- **Jakie są rodzaje ćwiczeń?** Gramatyka i słownictwo z wyjaśnieniem każdej odpowiedzi, quizy, czytanki, słuchanki z nagraniami, ćwiczenia z mówienia oraz zadania maturalne (podstawa i rozszerzenie: Listening, Reading, Use of English, Writing, matura ustna).`);
+  out.push(`- **Od czego zacząć?** Od planu nauki (${SITE}/plan): wybierasz poziom, a plan prowadzi lekcja po lekcji – najpierw krótka teoria na blogu, potem ćwiczenia od łatwiejszych do trudniejszych.`);
+  out.push(`- **Ile to kosztuje?** Część ćwiczeń i wszystkie artykuły są darmowe. Pełny dostęp daje subskrypcja: konto indywidualne 39 zł miesięcznie, konto lektora od 99 zł miesięcznie za 5 miejsc dla uczniów (uczniowie nic nie płacą). Przy płatności rocznej jest 15% taniej. Aktualny cennik: ${SITE}/oferta.`);
+  out.push('- **Czy można wypróbować za darmo?** Tak. Po założeniu konta przez 14 dni masz pełną wersję za darmo, bez podawania karty. Jeśli nie wybierzesz subskrypcji, konto samo wraca do wersji darmowej, bez żadnych opłat. Subskrypcję można anulować w każdej chwili.');
+  out.push('- **Czy działa na telefonie?** Tak, ćwiczenia, artykuły i plany nauki działają w przeglądarce na telefonie, tablecie i komputerze. Nie trzeba instalować aplikacji.');
+  out.push('- **Kto prowadzi EasyWonders?** Szkoła językowa EasyGo English (easygo-english.pl) z Warszawy. Ćwiczenia przygotowują lektorzy angielskiego.');
   out.push('');
 
   if (articles.length) {
