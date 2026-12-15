@@ -73,6 +73,30 @@ const script = `// Baner cookies + GA4 + PostHog dla plików HTML z public/ otwi
     window.gtag('config', GA_ID, { anonymize_ip: true });
   }
 
+  // Bezpieczeństwo: klucze logowania z linków w mailach (po # albo w ?code=…) nie mogą trafić do statystyk.
+  // Ta sama logika co w app/PostHogInit.js — zmieniać razem.
+  var SECRET_PARAMS = ['code', 'token', 'token_hash', 'access_token', 'refresh_token'];
+  function cleanUrl(v) {
+    if (typeof v !== 'string' || v.indexOf('http') !== 0) return v;
+    try {
+      var u = new URL(v);
+      if (v.indexOf('#') === -1 && !SECRET_PARAMS.some(function (p) { return u.searchParams.has(p); })) return v;
+      u.hash = '';
+      SECRET_PARAMS.forEach(function (p) { u.searchParams.delete(p); });
+      return u.toString();
+    } catch (e) {
+      return v.split('#')[0];
+    }
+  }
+  function scrubEvent(ev) {
+    if (!ev) return ev;
+    var p = ev.properties || {};
+    [p, ev.$set, ev.$set_once, p.$set, p.$set_once].forEach(function (bag) {
+      if (bag && typeof bag === 'object') Object.keys(bag).forEach(function (k) { bag[k] = cleanUrl(bag[k]); });
+    });
+    return ev;
+  }
+
   // Oficjalny snippet PostHoga (ładuje SDK z CDN). Wołane tylko po zgodzie.
   function loadPostHog() {
     if (window.__egPostHogLoaded || !POSTHOG_TOKEN) return;
@@ -83,6 +107,7 @@ const script = `// Baner cookies + GA4 + PostHog dla plików HTML z public/ otwi
       ui_host: 'https://eu.posthog.com',
       defaults: '2026-05-30',
       person_profiles: 'identified_only',
+      before_send: scrubEvent,
       // zgoda jest już w 'easygo_zgoda_cookies'; zapisz ją też po stronie PostHoga,
       // żeby app/PostHogInit.js (opt_out_capturing_by_default) widział ją jako udzieloną
       loaded: function (ph) {
