@@ -19,8 +19,13 @@ const SUPABASE_URL = 'https://svjrdyxwqznbzxqeytdn.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ';
 const REDIRECT_AFTER = '/';   // ścieżka względna — działa pod każdą domeną
 
-export default function Logowanie() {
-  const [mode, setMode] = useState('login');       // 'login' | 'signup'
+export default function Logowanie({ searchParams }) {
+  // Tryb od pierwszej klatki: link „Załóż konto” (?rejestracja) od razu pokazuje rejestrację,
+  // a nie przez chwilę „Miło nam, że wracasz. Zaloguj się” (na telefonie trwało to sekundę-dwie).
+  const sp = searchParams || {};
+  const [mode, setMode] = useState(
+    Object.prototype.hasOwnProperty.call(sp, 'rejestracja') || sp.powrot === 'oferta' ? 'signup' : 'login'
+  );                                                  // 'login' | 'signup'
   const [role, setRole] = useState('student');     // 'student' | 'teacher'
   const [msg, setMsg] = useState({ text: '', type: '' });
   const [showPass, setShowPass] = useState(false);
@@ -91,7 +96,16 @@ export default function Logowanie() {
               if (oauthFlow === 'signup') gaEvent('sign_up', { method: 'google' });
             }
           } catch (err) {}
-          window.location.href = exercisePath(new URLSearchParams(window.location.search || '').get('powrot')) || REDIRECT_AFTER;
+          // Po powrocie z Google adres nie ma już ?powrot, więc cel zapamiętujemy przed wyjściem do Google.
+          let cel = backTarget();
+          try {
+            const zap = sessionStorage.getItem('eg_powrot');
+            if (zap) {
+              sessionStorage.removeItem('eg_powrot');
+              if (cel === REDIRECT_AFTER && zap.charAt(0) === '/' && zap.charAt(1) !== '/') cel = zap;
+            }
+          } catch (err) {}
+          window.location.href = cel;
         }
         // jeśli już zalogowany — przekieruj od razu
         sbRef.current.auth.getSession().then(function (r) {
@@ -129,10 +143,14 @@ export default function Logowanie() {
     }
   }, []);
 
-  // Powrót do konkretnego ćwiczenia (z kłódki w ćwiczeniu). Tylko adresy /cwiczenie/nazwa,
+  // Powrót do konkretnego ćwiczenia (z kłódki w ćwiczeniu). Tylko adresy /cwiczenie/nazwa
+  // i /matura/nazwa (matura ustna i wypracowania podają je bez ukośnika na początku),
   // żeby link logowania nie mógł przekierować nigdzie indziej.
   function exercisePath(p) {
-    return p && /^\/cwiczenie\/[a-z0-9-]+$/.test(p) ? p : '';
+    if (!p) return '';
+    if (/^\/cwiczenie\/[a-z0-9-]+$/.test(p)) return p;
+    const m = /^\/?matura\/([a-z0-9-]+)$/.exec(p);
+    return m ? '/matura/' + m[1] : '';
   }
 
   function backTarget() {
@@ -233,7 +251,7 @@ export default function Logowanie() {
     try {
       // Google musi wrócić na /logowanie (tu jest klient Supabase, który przechwyci token z URL
       // i zapisze sesję pod gry.easygo); stąd useEffect przekieruje dalej na stronę główną.
-      try { sessionStorage.setItem('eg_oauth_flow', mode); } catch (err) {}
+      try { sessionStorage.setItem('eg_oauth_flow', mode); sessionStorage.setItem('eg_powrot', backTarget()); } catch (err) {}
       if (analyticsEnabled) posthog.capture('oauth_login_started', { auth_provider: 'google', auth_flow: mode });
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/logowanie' } });
       if (error) throw error;
