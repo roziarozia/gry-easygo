@@ -49,6 +49,32 @@ export function identifyLoggedInUser() {
   }
 }
 
+// Bezpieczeństwo: po kliknięciu linku z maila (potwierdzenie konta, logowanie, nowe hasło) adres strony
+// na chwilę zawiera klucze logowania Supabase (po znaku # albo w ?code=…). Nie mogą trafić do statystyk,
+// więc przed wysłaniem każdego zdarzenia ucinamy z adresów wszystko po # i usuwamy parametry z kluczami.
+// Ta sama funkcja jest w app/eg-analytics.js/route.js — zmieniać razem.
+const SECRET_PARAMS = ['code', 'token', 'token_hash', 'access_token', 'refresh_token'];
+function cleanUrl(v) {
+  if (typeof v !== 'string' || v.indexOf('http') !== 0) return v;
+  try {
+    const u = new URL(v);
+    if (v.indexOf('#') === -1 && !SECRET_PARAMS.some((p) => u.searchParams.has(p))) return v;
+    u.hash = '';
+    SECRET_PARAMS.forEach((p) => u.searchParams.delete(p));
+    return u.toString();
+  } catch (e) {
+    return v.split('#')[0];
+  }
+}
+function scrubEvent(ev) {
+  if (!ev) return ev;
+  const p = ev.properties || {};
+  [p, ev.$set, ev.$set_once, p.$set, p.$set_once].forEach((bag) => {
+    if (bag && typeof bag === 'object') Object.keys(bag).forEach((k) => { bag[k] = cleanUrl(bag[k]); });
+  });
+  return ev;
+}
+
 if (enabled) {
   posthog.init(projectToken, {
     api_host: posthogHost,
@@ -59,6 +85,7 @@ if (enabled) {
     debug: process.env.NODE_ENV === 'development',
     opt_out_capturing_by_default: true,
     opt_out_persistence_by_default: true,
+    before_send: scrubEvent,
   });
   syncPostHogConsent();
   // logowanie lub wylogowanie w innej karcie
