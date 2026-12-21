@@ -60,7 +60,7 @@ function fillFlowStrips() {
       ex.push({ href: '/cwiczenie/' + encodeURIComponent(g.slug), title: g.title, cover: g.cover_url });
       if (ex.length >= 10) break;
     }
-    fill(artTrack, arts.map((a) => ({ href: '/nauka?a=' + encodeURIComponent(a.slug), title: String(a.title).split(' — ')[0], cover: a.cover_url })));
+    fill(artTrack, arts.map((a) => ({ href: '/nauka/' + encodeURIComponent(a.slug), title: String(a.title).split(' — ')[0], cover: a.cover_url })));
     fill(exTrack, ex);
     right.classList.remove('of-flow-empty');
   });
