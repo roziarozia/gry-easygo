@@ -44,7 +44,17 @@ async function getArticle(slug) {
 
 export async function GET(request, { params }) {
   const slug = decodeURIComponent(params.slug || '');
-  const origin = new URL(request.url).origin;
+  const reqUrl = new URL(request.url);
+  const origin = reqUrl.origin;
+
+  // Stare linki /nauka?a=slug przekierowują tu razem z ?a=slug, przez co Google widział
+  // dwa adresy jednego artykułu. Zdejmujemy ?a= stałym przekierowaniem (301);
+  // inne parametry (np. ?plan=b1 z planu nauki) zostają.
+  if (reqUrl.searchParams.has('a')) {
+    reqUrl.searchParams.delete('a');
+    const qs = reqUrl.searchParams.toString();
+    return Response.redirect(`${origin}${reqUrl.pathname}${qs ? '?' + qs : ''}`, 301);
+  }
 
   const [article, tplRes] = await Promise.all([
     getArticle(slug),
