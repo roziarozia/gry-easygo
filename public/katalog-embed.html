@@ -5611,7 +5611,7 @@ mNsAAAAAAAAAAA==">
   .then(function(rows){
     if(!rows || rows.length<2) return;
     var html=rows.map(function(a){
-      return '<a class="eg-bb-card" href="/nauka?a='+encodeURIComponent(a.slug)+'" aria-label="'+esc(a.title)+'">'+
+      return '<a class="eg-bb-card" href="/nauka/'+encodeURIComponent(a.slug)+'" aria-label="'+esc(a.title)+'">'+
         '<img src="'+esc(a.cover_url)+'" alt="" decoding="async" onerror="this.style.visibility=\'hidden\'">'+
         '<span class="eg-bb-ct">'+esc(String(a.title).split(' — ')[0])+'</span></a>';
     }).join('');
