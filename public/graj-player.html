@@ -1898,6 +1898,7 @@
     'Z tłumaczeniem': 'With translation',
     'Z bezokolicznikiem': 'With base form',
     'Wpisz brakujące słowo': 'Type the missing word',
+    'Wpisz swoje tłumaczenie': 'Type your translation',
     'Z formą angielską': 'With English form',
     'Utwórz przeciwieństwo słowa z nawiasu, dodając właściwy przedrostek przeczący.': 'Form the opposite of the word in brackets by adding the correct negative prefix.',
     'Wpisz w lukę angielski odpowiednik słowa z nawiasu.': 'Type the English equivalent of the word in brackets.',
@@ -3713,6 +3714,10 @@ function renderGap(){
   gNext.classList.add('hidden');
   gapInput.value = '';
   gapInput.disabled = false;
+  // podpowiedź w polu: zdanie bez luki "_" = tłumaczenie całego zdania, z luką = jedno słowo
+  var phKey = ((item.sentence || '').indexOf('_') === -1) ? 'Wpisz swoje tłumaczenie' : 'Wpisz brakujące słowo';
+  gapInput.setAttribute('data-i18n-ph', phKey);
+  gapInput.setAttribute('placeholder', t(phKey));
   gCheckBtn.classList.remove('hidden');
   gapInput.classList.remove('hidden');
   gProgress.textContent = (gIndex + 1) + ' / ' + GAPS.length;
