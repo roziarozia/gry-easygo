@@ -956,16 +956,21 @@
      treść (obrazek + pytanie) zajmuje środek i nie przesuwa nawigacji */
   .frame.speak-mode{ justify-content:flex-start; }
   .frame.speak-mode > #speak{ flex:1 1 auto; min-height:0; height:100%; gap:12px; }
-  #speak .speak-body{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; overflow-y:auto; overflow-x:hidden; padding:4px 0; }
+  #speak .speak-body{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; overflow-y:auto; overflow-x:hidden; padding:34px 0 4px; } /* u góry miejsce na licznik slajdów (np. 26 / 40), żeby tekst na niego nie wchodził */
   /* wyśrodkowanie przez „rozpórki” zamiast justify-content:center – gdy treści jest za dużo,
      zaczyna się od góry i nic nie jest ucinane (center ucinał górę pytania nawet przy przewinięciu) */
   #speak .speak-body::before, #speak .speak-body::after{ content:''; flex:1 1 0; min-height:0; }
   #speak > #sNav{ flex:none; margin-top:auto; }
   .speak-text.speak-text-long{ font-size:clamp(20px,2.5vw,27px); line-height:1.4; }
   .speak-text.speak-text-xlong{ font-size:clamp(18px,2.1vw,23px); line-height:1.45; }
+  .speak-text.speak-text-xxlong{ font-size:clamp(16px,1.75vw,20px); line-height:1.45; }
   @media(max-width:640px){
     .speak-text.speak-text-long{ font-size:19px; }
     .speak-text.speak-text-xlong{ font-size:17px; }
+    .speak-text.speak-text-xxlong{ font-size:15px; line-height:1.4; }
+    /* bardzo długa odpowiedź na telefonie: mniejszy obrazek, żeby tekst się zmieścił */
+    .speak-row:has(.speak-text-xxlong) .speak-img{ width:34%; max-width:34%; }
+    .speak-row:has(.speak-text-xxlong){ gap:12px; }
   }
   /* QUIZ i GAP-FILL: przyciski Dalej/Wstecz przypięte do dołu karty — nie skaczą,
      gdy pytanie, odpowiedzi albo wyjaśnienie są dłuższe. Treść zostaje wyśrodkowana
@@ -3960,7 +3965,8 @@ function renderSpeak(){
   // dłuższy tekst = mniejsza czcionka, żeby zmieścił się nad przyciskami (przyciski stoją zawsze w tym samym miejscu)
   const spLen = (cur.text || '').length;
   speakTextEl.classList.toggle('speak-text-long', spLen > 110 && spLen <= 170);
-  speakTextEl.classList.toggle('speak-text-xlong', spLen > 170);
+  speakTextEl.classList.toggle('speak-text-xlong', spLen > 170 && spLen <= 330);
+  speakTextEl.classList.toggle('speak-text-xxlong', spLen > 330);
   const imgEl = document.getElementById('speakImg');
   const pair = document.getElementById('speakPair');
   const imgA = document.getElementById('speakImgA');
@@ -4014,7 +4020,9 @@ function fitSpeakPair(){
   var opts = pair.querySelectorAll('.speak-opt');
   for(var i = 0; i < opts.length; i++) opts[i].style.maxWidth = '';
   var mt = parseFloat(window.getComputedStyle(pair).marginTop) || 0;
-  var avail = body.clientHeight - 8 - row.offsetHeight - mt - 6;
+  var bcs = window.getComputedStyle(body);
+  var pad = (parseFloat(bcs.paddingTop) || 0) + (parseFloat(bcs.paddingBottom) || 0);
+  var avail = body.clientHeight - pad - row.offsetHeight - mt - 6;
   var cur = opts.length ? opts[0].getBoundingClientRect().width : 0;
   if(avail > 60 && cur > avail){
     for(var j = 0; j < opts.length; j++) opts[j].style.maxWidth = Math.floor(avail) + 'px';
