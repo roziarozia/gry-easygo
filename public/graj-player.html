@@ -956,7 +956,10 @@
      treść (obrazek + pytanie) zajmuje środek i nie przesuwa nawigacji */
   .frame.speak-mode{ justify-content:flex-start; }
   .frame.speak-mode > #speak{ flex:1 1 auto; min-height:0; height:100%; gap:12px; }
-  #speak .speak-body{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow-y:auto; overflow-x:hidden; padding:4px 0; }
+  #speak .speak-body{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; overflow-y:auto; overflow-x:hidden; padding:4px 0; }
+  /* wyśrodkowanie przez „rozpórki” zamiast justify-content:center – gdy treści jest za dużo,
+     zaczyna się od góry i nic nie jest ucinane (center ucinał górę pytania nawet przy przewinięciu) */
+  #speak .speak-body::before, #speak .speak-body::after{ content:''; flex:1 1 0; min-height:0; }
   #speak > #sNav{ flex:none; margin-top:auto; }
   .speak-text.speak-text-long{ font-size:clamp(20px,2.5vw,27px); line-height:1.4; }
   .speak-text.speak-text-xlong{ font-size:clamp(18px,2.1vw,23px); line-height:1.45; }
@@ -3999,7 +4002,26 @@ function renderSpeak(){
   document.getElementById('sBar').style.width = total ? (((sIdx + 1) / total) * 100 + '%') : '0%';
   document.getElementById('sPrev').style.visibility = sIdx > 0 ? 'visible' : 'hidden';
   document.getElementById('sNext').textContent = (sIdx === total - 1) ? t('Zakończ') : t('Dalej');
+  fitSpeakPair();
 }
+// "This or That": obrazki zmniejszają się tak, żeby pytanie (nawet w dwóch liniach) i oba obrazki
+// zmieściły się na karcie bez przewijania. Obrazki zostają kwadratowe.
+function fitSpeakPair(){
+  var pair = document.getElementById('speakPair');
+  var body = document.querySelector('#speak .speak-body');
+  var row = document.querySelector('#speak .speak-row');
+  if(!pair || !body || !row || pair.style.display === 'none') return;
+  var opts = pair.querySelectorAll('.speak-opt');
+  for(var i = 0; i < opts.length; i++) opts[i].style.maxWidth = '';
+  var mt = parseFloat(window.getComputedStyle(pair).marginTop) || 0;
+  var avail = body.clientHeight - 8 - row.offsetHeight - mt - 6;
+  var cur = opts.length ? opts[0].getBoundingClientRect().width : 0;
+  if(avail > 60 && cur > avail){
+    for(var j = 0; j < opts.length; j++) opts[j].style.maxWidth = Math.floor(avail) + 'px';
+  }
+}
+window.addEventListener('resize', function(){ if(!speakSec.classList.contains('hidden')) fitSpeakPair(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(!speakSec.classList.contains('hidden')) fitSpeakPair(); });
 function nextSpeak(){
   if(sIdx < SPEAKS.length - 1){ sIdx++; renderSpeak(); }
   else { show(end); showSpeakEnd(); }
