@@ -49,6 +49,9 @@
   .nav-links{ display:flex; align-items:center; gap:8px; }
   .nav-links a{ font-family:'Outfit',sans-serif; font-size:13px; font-weight:700; color:#fff !important; text-decoration:none; padding:6px 15px; border-radius:999px; white-space:nowrap; transition:background .16s, transform .16s; }
   .nav-links a.oferta{ background:var(--magenta); } .nav-links a.oferta:hover{ background:var(--magenta-dk); transform:translateY(-1px); }
+  /* osoby z pełnym dostępem: „Oferta” jako zwykłe słowo, bez różowego przycisku */
+  .nav-links a.oferta.quiet, .nav-mobile .m-oferta.quiet{ background:none !important; color:var(--muted) !important; font-size:14.5px; font-weight:600; padding:6px 6px; transform:none !important; }
+  .nav-links a.oferta.quiet:hover, .nav-mobile .m-oferta.quiet:hover{ color:var(--magenta) !important; }
   .nav{ flex-wrap:wrap; }
   /* Skróty do reszty serwisu — ten sam zestaw co na blogu i na stronie ćwiczenia */
   .nav-sec{ display:flex; align-items:center; gap:22px; margin:0 22px 0 auto; }
@@ -1249,6 +1252,16 @@ AAAAAA==") no-repeat center/contain; }
       if(rs[1] && rs[1].data === true) showAdmin();
     }, function(){ showTeaser('member'); });
   }
+  // „Oferta” w górnym pasku: różowy przycisk dla gości, kont darmowych i okresu próbnego;
+  // dla osób z pełnym dostępem (subskrypcja, dostęp przyznany, dostęp od lektora) zwykłe słowo.
+  try{
+    if(sb) sb.auth.getSession().then(function(r){
+      if(!(r && r.data && r.data.session)) return;
+      return sb.rpc('eg_offer_quiet').then(function(q){
+        if(q && q.data === true) document.querySelectorAll('.nav-links a.oferta, .nav-mobile .m-oferta').forEach(function(el){ el.classList.add('quiet'); });
+      });
+    }).catch(function(){});
+  }catch(e){}
   if(sb){
     // Supabase odczytuje zapisaną sesję asynchronicznie — czekamy na INITIAL_SESSION
     sb.auth.onAuthStateChange(function(ev, session){ withSession(session); });
