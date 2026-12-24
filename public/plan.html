@@ -657,10 +657,11 @@ AAAAAA==") no-repeat center/contain; }
   }
 
   // Od kiedy ta osoba zna plan — kroki dodane później dostają znaczek „Nowe”.
-  rest('plan_lessons?select=plan,months').then(function(ls){
-    var c = {}; (ls || []).forEach(function(l){ if(!l.months) c[l.plan] = (c[l.plan] || 0) + 1; });
+  // na kafelkach poziomów: liczba opublikowanych ćwiczeń w planie (funkcja plan_exercise_counts w bazie)
+  rest('rpc/plan_exercise_counts').then(function(rows){
+    var c = {}; (rows || []).forEach(function(r){ c[r.plan] = r.exercises; });
     [].forEach.call(document.querySelectorAll('[data-count]'), function(el){
-      var n = c[el.getAttribute('data-count')]; if(n) el.textContent = n + ' ' + plural(n, 'lekcja', 'lekcje', 'lekcji');
+      var n = c[el.getAttribute('data-count')]; if(n) el.textContent = n + ' ' + plural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
     });
   });
 
