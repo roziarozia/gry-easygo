@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://easywonders.pl/plan">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
 <style>
   :root{
     --magenta:#ca4490; --magenta-dk:#b33a7e; --lavender:#a78dd9; --gold:#f4c94c;
@@ -267,6 +267,24 @@
     :root:not([data-theme="light"]) .pl-season-h, :root:not([data-theme="light"]) .pl-season-t{ color:#ddd6ec; }
   }
   .pl-lesson.is-seasonal{ border-color:var(--gold); }
+  /* sekcja „Dla dzieci” — jeden rozwijany blok na dole planu */
+  .pl-kids{ margin-top:14px; background:var(--soft); border:1.5px solid var(--line); border-radius:22px; overflow:hidden; }
+  .pl-kids.is-open{ border-color:var(--lavender); }
+  .pl-kids-head{ width:100%; display:flex; align-items:center; gap:16px; text-align:left; background:none; border:none; padding:18px 20px; cursor:pointer; font-family:'Outfit',sans-serif; color:var(--ink); }
+  .pl-kx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .pl-kbear{ flex:0 0 auto; width:46px; height:46px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; }
+  .pl-kbear img, .pl-bear img{ display:block; }
+  .pl-th{ position:relative; }
+  .pl-th .pl-bear img{ width:12px !important; height:12px !important; object-fit:contain; }
+  .pl-bear{ position:absolute; right:3px; bottom:3px; width:18px; height:18px; border-radius:50%; background:rgba(255,255,255,.92); box-shadow:0 1px 5px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; }
+  :root[data-theme="dark"] .pl-kbear, :root[data-theme="dark"] .pl-bear{ background:#2b2d42; }
+  .pl-kt{ font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:22px; letter-spacing:-.3px; color:var(--ink); }
+  .pl-ks{ font-size:13.5px; color:var(--muted); }
+  .pl-kids.is-open > .pl-kids-head .pl-chev{ transform:rotate(180deg); color:var(--magenta); }
+  .pl-kids-list{ display:none; margin:0; padding:0 14px 14px; }
+  .pl-kids.is-open .pl-kids-list{ display:flex; }
+  .pl-ed-check{ display:flex !important; align-items:center; gap:8px; }
+  .pl-ed-check input{ width:auto !important; }
   .pl-lesson.is-seasonal .pl-num{ background:var(--gold); border-color:var(--gold); color:#2a2730; font-size:14px; }
   .pl-season-chip{ display:inline-block; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#2a2730; background:#f6f1ae; padding:2px 9px; border-radius:999px; line-height:1.5; }
   .pl-admin{ border:2px dashed var(--lavender); border-radius:16px; padding:14px 18px; margin:6px 0 14px; }
@@ -316,13 +334,6 @@
   .foot a{ color:var(--magenta); font-weight:600; text-decoration:none; font-size:13.5px; }
   .foot .foot-links{ font-size:12px; color:var(--muted); margin-top:8px; }
   .foot .foot-links a{ font-weight:500; font-size:12px; color:var(--muted); }
-  /* stopka jak na stronie głównej: Kontakt, mail do zgłaszania problemów i więcej miejsca na dole */
-  .foot{ padding-bottom:44px; }
-  .foot .foot-contact{ margin:12px 0 14px; }
-  .foot a.foot-btn{ display:inline-block; background:var(--magenta); color:#fff; font-weight:700; font-size:14px; padding:9px 24px; border-radius:999px; }
-  .foot a.foot-btn:hover{ background:var(--magenta-dk); }
-  .foot .foot-report{ font-size:12.5px; color:var(--muted); margin:12px 0 0; }
-  .foot .foot-report a{ font-size:12.5px; font-weight:500; color:var(--muted); text-decoration:underline; text-underline-offset:2px; }
 
   @media(max-width:560px){
     .pl-prog-top{ flex-direction:column; align-items:flex-start; }
@@ -571,8 +582,6 @@ AAAAAA==") no-repeat center/contain; }
 
 <footer class="foot">
   <a href="/">EasyWonders</a>
-  <div class="foot-contact"><a class="foot-btn" href="https://easygo-english.pl/kontakt/">Kontakt</a>
-  <p class="foot-report">Masz pytania? Napisz do nas na <a href="mailto:info@easygo-english.pl">info@easygo-english.pl</a></p></div>
   <div class="foot-links">
     <a href="/regulamin">Regulamin</a> ·
     <a href="/polityka-prywatnosci">Polityka prywatności</a>
@@ -712,7 +721,7 @@ AAAAAA==") no-repeat center/contain; }
   function stepHref(s){ return (s.kind === 'article' ? '/nauka/' : '/cwiczenie/') + encodeURIComponent(s.slug) + '?plan=' + PLAN; }
   function isDone(s, read){ return s.kind === 'article' ? !!read[s.slug] : !!DONE[s.slug]; }
 
-  function lessonsQ(){ return rest('plan_lessons?plan=eq.' + PLAN + '&select=id,position,title,subtitle,months&order=position.asc'); }
+  function lessonsQ(){ return rest('plan_lessons?plan=eq.' + PLAN + '&select=id,position,title,subtitle,months,kids&order=position.asc'); }
   function load(){
     // kroki planu widzą tylko osoby z pełnym dostępem (pilnuje tego baza), dlatego pytamy jako zalogowana osoba
     return Promise.all([
@@ -726,7 +735,7 @@ AAAAAA==") no-repeat center/contain; }
       var exSlugs = steps.filter(function(s){ return s.kind === 'exercise' && byId[s.lesson_id]; }).map(function(s){ return s.slug; });
       var arSlugs = steps.filter(function(s){ return s.kind === 'article' && byId[s.lesson_id]; }).map(function(s){ return s.slug; });
       return Promise.all([
-        exSlugs.length ? rest('games?published=eq.true&slug=in.(' + exSlugs.map(encodeURIComponent).join(',') + ')&select=slug,title,cover_url,is_premium,template') : [],
+        exSlugs.length ? rest('games?published=eq.true&slug=in.(' + exSlugs.map(encodeURIComponent).join(',') + ')&select=slug,title,cover_url,is_premium,template,for_kids') : [],
         arSlugs.length ? rest('articles?published=eq.true&slug=in.(' + arSlugs.map(encodeURIComponent).join(',') + ')&select=slug,title,cover_url') : []
       ]).then(function(m){
         var g = {}, a = {};
@@ -739,13 +748,14 @@ AAAAAA==") no-repeat center/contain; }
             if(!src) return false;
             s.title = s.label || src.title; s.premium = !!src.is_premium; s.cover = src.cover_url || null;
             s.speaking = s.kind === 'exercise' && src.template === 'speaking';
+            s.kidsEx = s.kind === 'exercise' && !!src.for_kids;
             return true;
           });
         });
         // lekcje sezonowe: tylko w swoich miesiącach, na samej górze planu
         var month = new Date().getMonth() + 1;
         var live = lessons.filter(function(l){ return EDIT || (l.steps.length && (!l.months || l.months.indexOf(month) !== -1)); });
-        live.forEach(function(l){ l.seasonal = !!l.months; });
+        live.forEach(function(l){ l.seasonal = !!l.months; l.kids = !!l.kids && !l.months; });
         // sezonowe w kolejności roku szkolnego: wrzesień, październik … sierpień
         var seasonKey = function(l){ return l.months ? Math.min.apply(null, l.months.map(function(m){ return (m + 3) % 12; })) : 99; };
         live.sort(function(a, b){ return (b.seasonal - a.seasonal) || (seasonKey(a) - seasonKey(b)) || (a.position - b.position); });
@@ -766,6 +776,8 @@ AAAAAA==") no-repeat center/contain; }
       }).catch(function(){});
   }
 
+  // obrys misia — ten sam znacznik „dla dzieci” co w rogu okładek w katalogu
+  var BEAR = 'data:image/png;base64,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';
   var MONTHS_PL = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
   var ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
   var openState = {}; // które lekcje rozwinięte (po id)
@@ -789,20 +801,20 @@ AAAAAA==") no-repeat center/contain; }
         s.isNew = !s.done && s.created_at > base;
         if(s.done) d++;
         if(s.isNew){ fresh++; newSteps.push({ s:s, l:l }); }
-        if(!s.done && !l.seasonal && !nextStep){ nextStep = s; nextLesson = l; }
+        if(!s.done && !l.seasonal && !l.kids && !nextStep){ nextStep = s; nextLesson = l; }
         if(!s.done && l.seasonal && !nextSeasonStep){ nextSeasonStep = s; nextSeasonLesson = l; }
       });
       l.doneCount = d; l.newCount = fresh;
       l.complete = l.steps.length > 0 && d === l.steps.length;
-      if(l.complete && !l.seasonal) doneLessons++;
+      if(l.complete && !l.seasonal && !l.kids) doneLessons++;
     });
 
     // pasek postępu
-    var total = lessons.filter(function(l){ return !l.seasonal; }).length;
+    var total = lessons.filter(function(l){ return !l.seasonal && !l.kids; }).length;
     document.getElementById('plProgH').textContent = LEVEL + ': ' + doneLessons + ' z ' + total + ' ' + plural(total, 'lekcji', 'lekcji', 'lekcji');
     if(!nextStep && nextSeasonStep){ nextStep = nextSeasonStep; nextLesson = nextSeasonLesson; }
     var allSteps = 0, allDone = 0;
-    lessons.forEach(function(l){ if(l.seasonal) return; allSteps += l.steps.length; allDone += l.doneCount; });
+    lessons.forEach(function(l){ if(l.seasonal || l.kids) return; allSteps += l.steps.length; allDone += l.doneCount; });
     document.getElementById('plBar').style.width = (allSteps ? Math.round(allDone / allSteps * 100) : 0) + '%';
     var go = document.getElementById('plGo'), sub = document.getElementById('plProgSub');
     if(!nextStep){
@@ -834,7 +846,10 @@ AAAAAA==") no-repeat center/contain; }
     // na start rozwijamy lekcję, w której jest następny krok
     if(firstRender){ if(nextLesson) openState[nextLesson.id] = true; firstRender = false; }
 
-    var html = lessons.map(function(l){
+    // sekcja „Dla dzieci”: osobne lekcje na dole planu, schowane pod jednym rozwijanym nagłówkiem
+    var kidsLessons = lessons.filter(function(l){ return l.kids; });
+    kidsLessons.forEach(function(l, i){ l.dispNum = i + 1; });
+    function lessonLi(l){
       var status;
       if(l.complete) status = '<span class="pl-st pl-st-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Zrobione</span>';
       else if(l.doneCount) status = '<span class="pl-st pl-st-mid">W trakcie · ' + l.doneCount + '/' + l.steps.length + '</span>';
@@ -847,7 +862,7 @@ AAAAAA==") no-repeat center/contain; }
       var steps = l.steps.map(function(s){
         // okładka artykułu albo ćwiczenia; artykuł bez okładki dostaje mini-znak bloga
         var thumb = s.cover
-          ? '<span class="pl-th"><img src="' + esc(ewThumb(s.cover, 160)) + '" data-o="' + esc(s.cover) + '" alt="" loading="lazy" decoding="async" onerror="ewImgFallback(this)"></span>'
+          ? '<span class="pl-th"><img src="' + esc(ewThumb(s.cover, 160)) + '" data-o="' + esc(s.cover) + '" alt="" loading="lazy" decoding="async" onerror="ewImgFallback(this)">' + (s.kidsEx ? '<span class="pl-bear" title="Ćwiczenie dla dzieci"><img src="' + BEAR + '" alt="" width="12" height="12"></span>' : '') + '</span>'
           : (s.kind === 'article'
               ? '<span class="pl-th pl-th-blog" aria-hidden="true"><b>BLOG</b><i><u>EASY</u>WONDERS</i></span>'
               : '<span class="pl-th" aria-hidden="true"></span>');
@@ -866,7 +881,7 @@ AAAAAA==") no-repeat center/contain; }
       }).join('');
       return '<li class="pl-lesson' + (l.seasonal ? ' is-seasonal' : '') + (l.complete ? ' is-complete' : '') + (openState[l.id] ? ' is-open' : '') + '" data-id="' + l.id + '">' +
         '<button type="button" class="pl-lhead" aria-expanded="' + (openState[l.id] ? 'true' : 'false') + '">' +
-          '<span class="pl-num">' + (l.seasonal && !l.complete ? ROMAN[(l.months.indexOf(new Date().getMonth() + 1) !== -1 ? new Date().getMonth() + 1 : l.months[0]) - 1] : l.complete ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : l.position) + '</span>' +
+          '<span class="pl-num">' + (l.seasonal && !l.complete ? ROMAN[(l.months.indexOf(new Date().getMonth() + 1) !== -1 ? new Date().getMonth() + 1 : l.months[0]) - 1] : l.complete ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : (l.kids ? l.dispNum : l.position)) + '</span>' +
           '<span class="pl-lx"><span class="pl-lt">' + esc(l.title) + '</span>' +
           (l.subtitle ? '<span class="pl-ls">' + esc(l.subtitle) + '</span>' : '') +
           '<span class="pl-meta">' + status + '</span></span>' +
@@ -874,7 +889,19 @@ AAAAAA==") no-repeat center/contain; }
         '</button>' +
         (EDIT ? lessonEditHTML(l) : '') +
         '<ol class="pl-steps">' + steps + (EDIT ? addArticleHTML(l) : '') + '</ol></li>';
-    }).join('');
+    }
+    var html = lessons.filter(function(l){ return !l.kids; }).map(lessonLi).join('');
+    if(kidsLessons.length){
+      var kDone = kidsLessons.filter(function(l){ return l.complete; }).length;
+      html += '<li class="pl-kids' + (openState.kids ? ' is-open' : '') + '">' +
+        '<button type="button" class="pl-kids-head" aria-expanded="' + (openState.kids ? 'true' : 'false') + '">' +
+          '<span class="pl-kbear" aria-hidden="true"><img src="' + BEAR + '" alt="" width="24" height="24"></span>' +
+          '<span class="pl-kx"><span class="pl-kt">Dla dzieci</span>' +
+          '<span class="pl-ks">Czytanki i rozmowy dla najmłodszych · ' + kidsLessons.length + ' ' + plural(kidsLessons.length, 'lekcja', 'lekcje', 'lekcji') + (kDone ? ' · zrobione ' + kDone : '') + '</span></span>' +
+          '<span class="pl-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' +
+        '</button>' +
+        '<ol class="pl-lessons pl-kids-list">' + kidsLessons.map(lessonLi).join('') + '</ol></li>';
+    }
     document.getElementById('plLessons').innerHTML = html || '<li class="pl-loading">Plan jest w przygotowaniu.</li>';
     var nf = document.getElementById('plNewLesson');
     if(nf){ nf.hidden = !EDIT; if(EDIT) nf.innerHTML = newLessonHTML(lessons); }
@@ -882,6 +909,13 @@ AAAAAA==") no-repeat center/contain; }
 
   // rozwijanie lekcji
   document.getElementById('plLessons').addEventListener('click', function(e){
+    var kh = e.target.closest('.pl-kids-head');
+    if(kh){
+      openState.kids = !openState.kids;
+      kh.parentNode.classList.toggle('is-open', !!openState.kids);
+      kh.setAttribute('aria-expanded', openState.kids ? 'true' : 'false');
+      return;
+    }
     var h = e.target.closest('.pl-lhead');
     if(!h) return;
     var li = h.parentNode, id = li.getAttribute('data-id');
@@ -927,7 +961,7 @@ AAAAAA==") no-repeat center/contain; }
       sm.hidden = true;
     }
     lessonsQ().then(function(ls){
-      ls = (ls || []).filter(function(l){ return !l.months; });
+      ls = (ls || []).filter(function(l){ return !l.months && !l.kids; });
       var n = ls.length || 14, html = '';
       document.getElementById('plLockL1').textContent = n + ' ' + PLANS[PLAN].lock;
       for(var i = 1; i <= Math.min(n, 7); i++) html += '<li><span>' + i + '</span>Lekcja ' + i + '</li>';
@@ -1045,6 +1079,7 @@ AAAAAA==") no-repeat center/contain; }
       '<label>Tytuł <input type="text" data-f="title" value="' + esc(l.title) + '"></label>' +
       '<label>Opis <input type="text" data-f="subtitle" value="' + esc(l.subtitle || '') + '"></label>' +
       '<label>Miesiące (tylko lekcje sezonowe, np. 12 albo 9, 10, 11) <input type="text" data-f="months" value="' + esc(monthsText(l.months)) + '" placeholder="puste = zwykła lekcja"></label>' +
+      (l.seasonal ? '' : '<label class="pl-ed-check"><input type="checkbox" data-f="kids"' + (l.kids ? ' checked' : '') + '> Lekcja w sekcji „Dla dzieci” (na dole planu, nie liczy się do postępu)</label>') +
       '<div class="pl-ed-row"><button type="button" data-ed="lesson-save" class="pl-ed-main">Zapisz</button>' +
       (l.seasonal ? '' : '<button type="button" data-ed="lesson-up">↑ Wyżej</button><button type="button" data-ed="lesson-down">↓ Niżej</button>') +
       '<button type="button" data-ed="lesson-del" class="pl-ed-del">Usuń lekcję</button></div></div>';
@@ -1056,13 +1091,14 @@ AAAAAA==") no-repeat center/contain; }
       '</select><button type="button" data-ed="art-add">Dodaj artykuł</button></li>';
   }
   function newLessonHTML(lessons){
-    var regular = lessons.filter(function(l){ return !l.seasonal; });
+    var regular = lessons.filter(function(l){ return !l.seasonal && !l.kids; });
     return '<p class="pl-ed-h">Nowa lekcja w planie ' + LEVEL + '</p>' +
       '<label>Tytuł <input type="text" id="nlTitle"></label>' +
       '<label>Opis <input type="text" id="nlSub"></label>' +
       '<label>Gdzie <select id="nlAfter"><option value="0">Na początku planu</option>' +
         regular.map(function(l){ return '<option value="' + l.position + '"' + (l === regular[regular.length - 1] ? ' selected' : '') + '>Po lekcji ' + l.position + '. ' + esc(l.title) + '</option>'; }).join('') + '</select></label>' +
       '<label>Miesiące (tylko jeśli lekcja ma być sezonowa) <input type="text" id="nlMonths" placeholder="np. 12"></label>' +
+      '<label class="pl-ed-check"><input type="checkbox" id="nlKids"> W sekcji „Dla dzieci” (na końcu tej sekcji)</label>' +
       '<div class="pl-ed-row"><button type="button" data-ed="lesson-new" class="pl-ed-main">Dodaj lekcję</button></div>' +
       '<p class="pl-ed-note">Pusta lekcja nie pokazuje się uczniom, dopóki nie dodasz do niej artykułu albo ćwiczenia (ćwiczenia dodajesz z ramki „Do przypisania”).</p>';
   }
@@ -1089,7 +1125,19 @@ AAAAAA==") no-repeat center/contain; }
     else if(a === 'lesson-save'){
       var g = function(f){ return lesBox.querySelector('[data-f="' + f + '"]').value; };
       if(!g('title').trim()){ admMsg('Lekcja musi mieć tytuł.', true); return; }
-      job = sb.from('plan_lessons').update({ title: g('title').trim(), subtitle: g('subtitle').trim() || null, months: parseMonths(g('months')) }).eq('id', lid);
+      var kb = lesBox.querySelector('[data-f="kids"]');
+      var upd = { title: g('title').trim(), subtitle: g('subtitle').trim() || null, months: parseMonths(g('months')) };
+      if(kb){
+        upd.kids = !!kb.checked && !upd.months;
+        // przeniesienie do sekcji „Dla dzieci” albo z powrotem: lekcja ląduje na końcu swojej nowej grupy
+        var cur = (DATA && DATA.lessons || []).filter(function(x){ return String(x.id) === String(lid); })[0];
+        if(cur && !!cur.kids !== upd.kids){
+          var grp = (DATA.lessons || []).filter(function(x){ return !x.seasonal && !!x.kids === upd.kids; });
+          var mx = grp.reduce(function(m, x){ return Math.max(m, x.position); }, upd.kids ? 300 : 0);
+          upd.position = mx + 1;
+        }
+      }
+      job = sb.from('plan_lessons').update(upd).eq('id', lid);
     }
     else if(a === 'lesson-del'){
       if(!confirmSafe('Usunąć całą lekcję razem z jej krokami? Ćwiczenia wrócą na listę „Do przypisania”.')) return;
@@ -1104,7 +1152,8 @@ AAAAAA==") no-repeat center/contain; }
       var t = document.getElementById('nlTitle').value.trim();
       if(!t){ admMsg('Wpisz tytuł nowej lekcji.', true); return; }
       job = sb.rpc('plan_add_lesson', { p_plan: PLAN, p_after: Number(document.getElementById('nlAfter').value), p_title: t,
-        p_subtitle: document.getElementById('nlSub').value, p_months: parseMonths(document.getElementById('nlMonths').value) });
+        p_subtitle: document.getElementById('nlSub').value, p_months: parseMonths(document.getElementById('nlMonths').value),
+        p_kids: !!(document.getElementById('nlKids') && document.getElementById('nlKids').checked) });
       msg = 'Lekcja dodana. Teraz dodaj do niej artykuł albo ćwiczenia.';
     }
     if(!job) return;
@@ -1138,11 +1187,11 @@ AAAAAA==") no-repeat center/contain; }
   var ADM_LESSONS = {};
   function admLessons(plan){
     if(ADM_LESSONS[plan]) return Promise.resolve(ADM_LESSONS[plan]);
-    return rest('plan_lessons?plan=eq.' + plan + '&select=id,position,title,months&order=position.asc').then(function(ls){
+    return rest('plan_lessons?plan=eq.' + plan + '&select=id,position,title,months,kids&order=position.asc').then(function(ls){
       ADM_LESSONS[plan] = ls || []; return ADM_LESSONS[plan];
     });
   }
-  function lessonLabel(l){ return (l.months ? 'Sezonowa: ' : 'Lekcja ' + l.position + '. ') + l.title; }
+  function lessonLabel(l){ return (l.months ? 'Sezonowa: ' : l.kids ? 'Dla dzieci: ' : 'Lekcja ' + l.position + '. ') + l.title; }
   function showAdmin(){
     var box = document.getElementById('plAdmin'); if(!box) return;
     Promise.all([sb.rpc('plan_unassigned'), sb.rpc('plan_skipped'), sb.rpc('plan_suggest')]).then(function(rs){
