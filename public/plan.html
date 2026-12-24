@@ -790,6 +790,7 @@ AAAAAA==") no-repeat center/contain; }
     // Punkt odniesienia dla „Nowe”: pierwsza wizyta w planie na tym urządzeniu.
     // Wszystko, co dodasz do planu później, dostaje znaczek „Nowe”, dopóki uczeń tego nie zrobi.
     var base = firstSeen;
+    var NEW_LIMIT = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
 
     // „Zacznij/Kontynuuj” prowadzi po lekcjach planu (1, 2, 3…); lekcje sezonowe to dodatek,
     // więc wskazujemy je dopiero, gdy cały plan jest zrobiony.
@@ -798,7 +799,8 @@ AAAAAA==") no-repeat center/contain; }
       var d = 0, fresh = 0;
       l.steps.forEach(function(s){
         s.done = isDone(s, read);
-        s.isNew = !s.done && s.created_at > base;
+        // „Nowe” wisi najwyżej 14 dni od dodania kroku do planu (albo krócej, jeśli ktoś go zrobi)
+        s.isNew = !s.done && s.created_at > base && s.created_at > NEW_LIMIT;
         if(s.done) d++;
         if(s.isNew){ fresh++; newSteps.push({ s:s, l:l }); }
         if(!s.done && !l.seasonal && !l.kids && !nextStep){ nextStep = s; nextLesson = l; }
