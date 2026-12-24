@@ -42,6 +42,9 @@
   }
   .nav-brand{ font-family:'Outfit',sans-serif; font-weight:700; font-size:17px; text-decoration:none; }
   .nav-brand .e{ color:var(--magenta); } .nav-brand .w{ color:var(--gold); }
+  /* podpis pod logo - osoby z Google od razu wiedzą, na jaką stronę weszły */
+  .nav-brand{ display:inline-flex; flex-direction:column; align-items:flex-start; line-height:1.1; }
+  .nav-tag{ font-family:'Outfit',sans-serif; font-size:11.5px; font-weight:500; color:var(--muted); letter-spacing:.2px; margin-top:3px; white-space:nowrap; }
   .nav-links{ display:flex; align-items:center; gap:8px; }
   .nav{ flex-wrap:wrap; }
   /* Skróty do reszty serwisu — widoczne także po otwarciu artykułu */
@@ -490,7 +493,7 @@ AAAAAA==") no-repeat center/contain; }
 
 <!-- STAŁY PASEK -->
 <nav class="nav">
-  <a class="nav-brand" href="/" title="Powrót na stronę główną"><span class="e">Easy</span><span class="w">Wonders</span></a>
+  <a class="nav-brand" href="/" title="Powrót na stronę główną"><span class="nav-logo"><span class="e">Easy</span><span class="w">Wonders</span></span><span class="nav-tag">Platforma do nauki angielskiego</span></a>
   <div class="nav-sec">
     <a href="/">Ćwiczenia</a>
     <a href="/matura">Matura</a>
