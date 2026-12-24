@@ -53,6 +53,9 @@
   .nav-sec a:hover{ color:var(--magenta); border-bottom-color:var(--magenta); }
   .nav-links a{ font-family:'Outfit',sans-serif; font-size:13px; font-weight:700; color:#fff !important; text-decoration:none; padding:6px 15px; border-radius:999px; white-space:nowrap; transition:background .16s, transform .16s; }
   .nav-links a.oferta{ background:var(--magenta); } .nav-links a.oferta:hover{ background:var(--magenta-dk); transform:translateY(-1px); }
+  /* osoby z pełnym dostępem: „Oferta” jako zwykłe słowo, bez różowego przycisku */
+  .nav-links a.oferta.quiet, .nav-mobile .m-oferta.quiet{ background:none !important; color:var(--muted) !important; font-size:14.5px; font-weight:600; padding:6px 6px; transform:none !important; }
+  .nav-links a.oferta.quiet:hover, .nav-mobile .m-oferta.quiet:hover{ color:var(--magenta) !important; }
   .nav-links a.opinie{ background:var(--gold); } .nav-links a.opinie:hover{ background:#eab827; transform:translateY(-1px); }
   .nav-theme{ width:34px; height:34px; border-radius:999px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:4px; flex:0 0 auto; }
   .nav-theme:hover{ border-color:var(--lavender); color:var(--magenta); }
@@ -721,6 +724,8 @@ AAAAAA==") no-repeat center/contain; }
           ACCESS = 'full'; applySub();
           // Ktoś z pełnym dostępem nie potrzebuje „Oferty” — zamiast tego „Jak to działa?” (opis platformy pod cenami).
           document.querySelectorAll('a[href="/oferta"]').forEach(function(el){
+            // pasek i menu zostają z napisem „Oferta” (jak na innych stronach) — zmieniamy tylko linki w treści
+            if(el.closest('.nav, .mobile-menu')) return;
             el.setAttribute('href', '/oferta#jak-to-dziala');
             var b = el.querySelector('.m-tx b'), sm = el.querySelector('.m-tx small');
             if(b){ b.textContent = 'Jak to działa?'; if(sm) sm.textContent = 'Wszystko o platformie'; }
@@ -732,6 +737,17 @@ AAAAAA==") no-repeat center/contain; }
       }, function(){ ACCESS = 'account'; applySub(); });
     }, function(){ ACCESS = 'guest'; applySub(); });
   }catch(e){ ACCESS = 'guest'; }
+
+  // „Oferta” w górnym pasku: różowy przycisk dla gości, kont darmowych i okresu próbnego;
+  // dla osób z pełnym dostępem (subskrypcja, dostęp przyznany, dostęp od lektora) zwykłe słowo.
+  try{
+    if(sb) sb.auth.getSession().then(function(r){
+      if(!(r && r.data && r.data.session)) return;
+      return sb.rpc('eg_offer_quiet').then(function(q){
+        if(q && q.data === true) document.querySelectorAll('.nav-links a.oferta, .nav-mobile .m-oferta').forEach(function(el){ el.classList.add('quiet'); });
+      });
+    }).catch(function(){});
+  }catch(e){}
 
   var ALL = [];
   var curCat = 'all';
