@@ -1573,6 +1573,28 @@
     .eg-bb-strip{ overflow-x:auto; }
   }
 
+  /* BANER MATURY (pod listą ćwiczeń) — ten sam układ co baner bloga, w lawendzie i różu */
+  .eg-matban{ background:#efe8fb; margin:40px auto 10px; }
+  .eg-matban .eg-bb-title span:first-child{ color:var(--eg-magenta); }
+  .eg-matban .eg-bb-title span{ color:#2e2a33; }
+  .eg-matban .eg-bb-sub{ color:#4b4466 !important; }
+  .eg-matban .eg-bb-lbl{ color:#7a5fb8; }
+  .eg-matban .eg-bb-card{ box-shadow:0 6px 16px rgba(90,60,140,.14); }
+  .eg-matban .eg-bb-card:hover{ box-shadow:0 12px 24px rgba(90,60,140,.22); }
+  .eg-mb-top{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; aspect-ratio:3/2; background:#fbe6f1; }
+  .eg-mb-top.eg-mb-ext{ background:#e4daf7; }
+  .eg-mb-h{ font-family:'Playfair Display',Georgia,serif; font-weight:900; font-size:30px; letter-spacing:-.5px; line-height:1; color:#1d1a22; }
+  .eg-mb-s{ font-family:'Outfit',sans-serif; font-weight:700; font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:#ca4490; text-align:center; padding:0 8px; }
+  .eg-mb-free{ position:absolute; top:8px; left:8px; font-family:'Outfit',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:#ca4490; border-radius:6px; padding:3px 7px; }
+  html.eg-dark .eg-matban{ background:#2a2440; }
+  html.eg-dark .eg-matban .eg-bb-title span{ color:#e8e6ef; }
+  html.eg-dark .eg-matban .eg-bb-title span:first-child{ color:#f07bbd; }
+  html.eg-dark .eg-matban .eg-bb-sub{ color:#cfc8e2 !important; }
+  html.eg-dark .eg-matban .eg-bb-lbl{ color:#c3b2ee; }
+  html.eg-dark .eg-mb-top{ background:#3a2a3c; } html.eg-dark .eg-mb-top.eg-mb-ext{ background:#332c4d; }
+  html.eg-dark .eg-mb-h{ color:#f2eef8; }
+  @media (max-width:820px){ .eg-matban{ margin:30px auto 8px; } }
+
   /* RUCHOMY BANER (zamiast nagłówka intro): zmieniające się hasła + okładki ćwiczeń */
   .eg-hpro{ position:relative; width:min(1100px, calc(100vw - 32px)); left:50%; transform:translateX(-50%); margin:6px 0 8px; background:#f3eefb; border-radius:28px; padding:34px 40px;
              display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:30px; align-items:center; text-align:left; overflow:hidden; }
@@ -2610,6 +2632,19 @@ mNsAAAAAAAAAAA==">
     <div class="eg-state" id="egState">Wczytywanie gier…</div>
     <div class="eg-grid" id="egGrid"></div>
     <nav class="eg-pager" id="egPager" style="display:none" aria-label="Strony ćwiczeń" data-i18n-aria="Strony ćwiczeń"></nav>
+
+    <!-- BANER MATURY pod listą ćwiczeń: jak baner bloga, ale w lawendzie i różu, z przewijanym paskiem zadań maturalnych -->
+    <div class="eg-blogban eg-matban" id="egMatBan">
+      <div class="eg-bb-left">
+        <h2 class="eg-bb-title"><span data-i18n="Matura z angielskiego?">Matura z angielskiego?</span><span data-i18n="Ćwicz jak na egzaminie!">Ćwicz jak na egzaminie!</span></h2>
+        <p class="eg-bb-sub" data-i18n="Zadania z listeningu, czytania, Use of English, pisania i matury ustnej, na poziomie podstawowym i rozszerzonym. Z wyjaśnieniem po każdej odpowiedzi.">Zadania z listeningu, czytania, Use of English, pisania i matury ustnej, na poziomie podstawowym i rozszerzonym. Z wyjaśnieniem po każdej odpowiedzi.</p>
+        <a class="eg-bb-btn" href="/matura"><span data-i18n="Przejdź do matury">Przejdź do matury</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="eg-bb-right eg-bb-empty" id="egMbRight">
+        <span class="eg-bb-lbl" data-i18n="Zadania maturalne">Zadania maturalne</span>
+        <div class="eg-bb-strip"><div class="eg-bb-track" id="egMbTrack"></div></div>
+      </div>
+    </div>
   </main>
 
   <section class="eg-about">
@@ -5252,6 +5287,11 @@ mNsAAAAAAAAAAA==">
     'Krótkie, jasne wyjaśnienia gramatyki i słownictwa z przykładami. Przeczytaj, zrozum, a potem sprawdź się w ćwiczeniach.': 'Short, clear explanations of grammar and vocabulary with examples. Read, understand, then test yourself in the exercises.',
     'Czytaj bloga': 'Read the blog',
     'Najnowsze na blogu': 'New on the blog',
+    'Matura z angielskiego?': 'Taking the Matura in English?',
+    'Ćwicz jak na egzaminie!': 'Practice like it’s the real exam!',
+    'Zadania z listeningu, czytania, Use of English, pisania i matury ustnej, na poziomie podstawowym i rozszerzonym. Z wyjaśnieniem po każdej odpowiedzi.': 'Listening, reading, Use of English, writing and oral exam tasks at basic and extended level, with an explanation after every answer.',
+    'Przejdź do matury': 'Go to Matura',
+    'Zadania maturalne': 'Matura tasks',
     '14 dni za darmo': '14 days free',
     'Sprawdź pełny dostęp do wszystkich ćwiczeń, zanim zdecydujesz.': 'Try full access to every exercise before you decide.',
     'Każdy poziom, od A1 do C1': 'Every level, from A1 to C1',
@@ -5667,6 +5707,49 @@ mNsAAAAAAAAAAA==">
     track.innerHTML=html+html;  // dwa razy = przewijanie bez przerwy
     for(var k=rows.length;k<track.children.length;k++){ track.children[k].setAttribute('aria-hidden','true'); track.children[k].setAttribute('tabindex','-1'); }
     track.style.setProperty('--eg-bb-dur',(rows.length*5)+'s');
+    right.classList.remove('eg-bb-empty');
+  }).catch(function(){});
+})();
+</script>
+
+<script>
+/* BANER MATURY: przewijany pasek zadań maturalnych (po jednym z każdego działu i poziomu, darmowe najpierw). */
+(function(){
+  var ban=document.getElementById('egMatBan'), right=document.getElementById('egMbRight'), track=document.getElementById('egMbTrack');
+  if(!ban || !right || !track || !window.fetch) return;
+  var URL_='https://svjrdyxwqznbzxqeytdn.supabase.co', KEY_='sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ';
+  var en = window.EG_LANG === 'en';
+  var DZIAL={ listening:'Listening', reading:'Reading', use:'Use of English', writing:'Writing', speaking:(en?'Oral exam':'Matura ustna') };
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function tytul(t){ return String(t||'').replace(/\s*\(part \d+\)\s*$/i,'').trim(); }
+  if(!document.getElementById('egMtFont')){
+    var l=document.createElement('link'); l.id='egMtFont'; l.rel='stylesheet';
+    l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,400&display=swap';
+    document.head.appendChild(l);
+  }
+  fetch(URL_+'/rest/v1/games?published=eq.true&matura=eq.true&select=slug,title,matura_section,matura_level,is_premium,exercise_no&order=exercise_no.asc&limit=400',
+    { headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } })
+  .then(function(r){ return r.ok ? r.json() : []; })
+  .then(function(rows){
+    if(!rows || !rows.length){ ban.style.display='none'; return; }
+    // po 2 zadania z każdej pary dział + poziom, darmowe w pierwszej kolejności
+    rows.sort(function(a,b){ return (a.is_premium?1:0)-(b.is_premium?1:0) || (a.exercise_no||0)-(b.exercise_no||0); });
+    var ile={}, lista=[];
+    rows.forEach(function(g){ var k=g.matura_section+'|'+g.matura_level; ile[k]=(ile[k]||0)+1; if(ile[k]<=2) lista.push(g); });
+    // przemieszaj, żeby obok siebie nie stały zadania z tego samego działu
+    for(var i=lista.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=lista[i]; lista[i]=lista[j]; lista[j]=t; }
+    if(lista.length<2){ ban.style.display='none'; return; }
+    var html=lista.map(function(g){
+      var ext = g.matura_level==='ext';
+      var poziom = ext ? (en?'extended':'rozszerzenie') : (en?'basic':'podstawa');
+      return '<a class="eg-bb-card" href="/matura/'+encodeURIComponent(g.slug)+'" aria-label="'+esc(tytul(g.title))+'">'+
+        '<span class="eg-mb-top'+(ext?' eg-mb-ext':'')+'">'+(g.is_premium?'':'<span class="eg-mb-free">'+(en?'Free':'Za darmo')+'</span>')+
+        '<span class="eg-mb-h">Matura</span><span class="eg-mb-s">'+(g.matura_section==='speaking' ? (en?'Oral exam':'Ustna') : esc(DZIAL[g.matura_section]||'')+' · '+poziom)+'</span></span>'+
+        '<span class="eg-bb-ct">'+esc(tytul(g.title))+'</span></a>';
+    }).join('');
+    track.innerHTML=html+html;  // dwa razy = przewijanie bez przerwy
+    for(var k=lista.length;k<track.children.length;k++){ track.children[k].setAttribute('aria-hidden','true'); track.children[k].setAttribute('tabindex','-1'); }
+    track.style.setProperty('--eg-bb-dur',(lista.length*5)+'s');
     right.classList.remove('eg-bb-empty');
   }).catch(function(){});
 })();
