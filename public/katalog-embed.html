@@ -1921,6 +1921,10 @@
   .egn-acc a.eg-login-link{ color:var(--eg-magenta) !important; font-weight:700; }
   .egn-oferta{ font-family:'Outfit','Nunito',sans-serif; font-size:14px; font-weight:700; color:#fff !important; background:var(--eg-magenta); padding:8px 18px; border-radius:999px; white-space:nowrap; margin-left:6px; line-height:1.1; }
   .egn-oferta:hover{ background:#b33a7e; }
+  /* osoby z pełnym dostępem (nie próbnym): „Oferta” jako zwykłe słowo przy koncie */
+  .egn-oferta.egn-quiet{ background:none !important; color:var(--eg-muted) !important; font-size:15px; font-weight:600; padding:7px 8px; margin-left:0; }
+  .egn-oferta.egn-quiet:hover{ color:var(--eg-magenta) !important; }
+  html.eg-dark .egn-oferta.egn-quiet{ color:#a29caf !important; }
   .egn-round{ width:36px; height:36px; border-radius:999px; border:1.5px solid var(--eg-line); background:var(--eg-card); color:var(--eg-ink); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; font-family:'Outfit','Nunito',sans-serif; font-size:13px; font-weight:700; flex:0 0 auto; }
   .egn-round:hover{ border-color:#a78dd9; color:var(--eg-magenta); }
   .egn-round .egn-sun{ display:none; }
@@ -4907,6 +4911,8 @@ mNsAAAAAAAAAAA==">
           }
           render();
           renderAccount(session, p);
+          // „Oferta” jako zwykłe słowo dla osób z pełnym dostępem (nie z okresu próbnego)
+          try{ _sb.rpc('eg_offer_quiet').then(function(q){ var o = document.getElementById('egOfertaNav'); if(o) o.classList.toggle('egn-quiet', !!(q && q.data === true)); }); }catch(e){}
           // lektor nie robi ćwiczeń sam — jemu serię pokazujemy dopiero w trybie ucznia (teczka)
           if(!(p && p.role === 'teacher')) egRenderStreak();
           egShowWelcome(session, p);   // powitanie dla nowych kont (uczeń / lektor) + zmiana typu konta
