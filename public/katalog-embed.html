@@ -5947,7 +5947,7 @@ mNsAAAAAAAAAAA==">
 </script>
 
 <script>
-/* Plany nauki na stronie głównej: liczba lekcji + "Twój plan" (wybrany poziom z /plan) */
+/* Plany nauki na stronie głównej: liczba ćwiczeń + "Twój plan" (wybrany poziom z /plan) */
 (function(){
   var box = document.getElementById('egPl'); if(!box) return;
   function plural(n, one, few, many){ if(n === 1) return one; var d = n % 10, dd = n % 100; return (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) ? few : many; }
@@ -5957,13 +5957,14 @@ mNsAAAAAAAAAAA==">
     if(mine){ var t = box.querySelector('[data-plan="' + mine + '"]'); if(t){ t.classList.add('eg-pl-mine'); var em = t.querySelector('em'); if(em){ em.removeAttribute('data-i18n'); em.textContent = en ? 'Your plan' : 'Twój plan'; } } }
   }catch(e){}
   try{
-    fetch('https://svjrdyxwqznbzxqeytdn.supabase.co/rest/v1/plan_lessons?select=plan,months', { headers:{ apikey:'sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ', Authorization:'Bearer sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ' } })
+    // liczba opublikowanych ćwiczeń w każdym planie (funkcja plan_exercise_counts w bazie)
+    fetch('https://svjrdyxwqznbzxqeytdn.supabase.co/rest/v1/rpc/plan_exercise_counts', { headers:{ apikey:'sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ', Authorization:'Bearer sb_publishable_TNCq1UAMAvLO0Z5Mt8QOig_OvsxhhyJ' } })
       .then(function(r){ return r.ok ? r.json() : []; })
-      .then(function(ls){
-        var c = {}; (ls || []).forEach(function(l){ if(!l.months) c[l.plan] = (c[l.plan] || 0) + 1; });
+      .then(function(rows){
+        var c = {}; (rows || []).forEach(function(r){ c[r.plan] = r.exercises; });
         [].forEach.call(box.querySelectorAll('[data-plcount]'), function(el){
           var n = c[el.getAttribute('data-plcount')];
-          if(n) el.textContent = n + ' ' + (en ? (n === 1 ? 'lesson' : 'lessons') : plural(n, 'lekcja', 'lekcje', 'lekcji'));
+          if(n) el.textContent = n + ' ' + (en ? (n === 1 ? 'exercise' : 'exercises') : plural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń'));
         });
       }).catch(function(){});
   }catch(e){}
