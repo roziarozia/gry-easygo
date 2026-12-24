@@ -9,6 +9,8 @@ export const NAV_CSS = `
 .exn-txt:hover{ color:var(--eg-magenta,#ca4490) !important; }
 .exn-pill{ font-size:13px; font-weight:700; color:#fff !important; text-decoration:none; padding:7px 16px; border-radius:999px; white-space:nowrap; }
 .exn-oferta{ background:var(--eg-magenta,#ca4490); margin-left:6px; } .exn-oferta:hover{ background:#b33a7e; }
+.exn-oferta.exn-quiet{ background:none; color:var(--eg-muted,#7d7788) !important; font-size:14px; font-weight:600; padding:7px 8px; margin-left:0; }
+.exn-oferta.exn-quiet:hover{ background:none; color:var(--eg-magenta,#ca4490) !important; }
 .exn-theme{ width:34px; height:34px; margin-left:4px; border-radius:999px; border:1.5px solid var(--eg-line,#eceaf2); background:var(--eg-card,#fff); color:var(--eg-ink,#2e2a33); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
 .exn-theme:hover{ border-color:#a78dd9; color:var(--eg-magenta,#ca4490); }
 .exn-mobile{ display:none; align-items:center; gap:10px; }
