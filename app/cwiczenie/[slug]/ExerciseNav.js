@@ -13,12 +13,15 @@ export default function ExerciseNav() {
   const [open, setOpen] = useState(false);
   // konto: null = jeszcze sprawdzamy, false = gość, obiekt = zalogowany ({ email, teacher })
   const [acc, setAcc] = useState(null);
+  // „Oferta” jako zwykłe słowo dla osób z pełnym dostępem (nie z okresu próbnego) — reszta widzi różowy przycisk
+  const [quiet, setQuiet] = useState(false);
 
   useEffect(() => {
     let live = true;
     supabase.auth.getSession().then(({ data }) => {
       const s = data && data.session;
       if (!s) { if (live) setAcc(false); return; }
+      supabase.rpc('eg_offer_quiet').then(({ data: q }) => { if (live) setQuiet(q === true); }, () => {});
       supabase.from('profiles').select('role').eq('id', s.user.id).maybeSingle()
         .then(({ data: p }) => { if (live) setAcc({ email: s.user.email || '', teacher: !!(p && p.role === 'teacher') }); },
               () => { if (live) setAcc({ email: s.user.email || '', teacher: false }); });
@@ -74,12 +77,12 @@ export default function ExerciseNav() {
           {acc && acc.teacher && <a className="exn-acc exn-acc-first" href="/panel-lektora">Panel lektora</a>}
           {acc && <a className={'exn-acc' + (acc.teacher ? '' : ' exn-acc-first')} href="/konto">Moje konto</a>}
           {acc && <a className="exn-acc" href="#" onClick={logout}>Wyloguj</a>}
-          <a className="exn-pill exn-oferta" href="/oferta">Oferta</a>
+          <a className={'exn-pill exn-oferta' + (quiet ? ' exn-quiet' : '')} href="/oferta">Oferta</a>
           <button type="button" className="exn-theme" onClick={toggleTheme}
             aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'} title="Jasny / ciemny">{themeIcon}</button>
         </div>
         <div className="exn-mobile">
-          <a className="exn-pill exn-oferta" href="/oferta">Oferta</a>
+          <a className={'exn-pill exn-oferta' + (quiet ? ' exn-quiet' : '')} href="/oferta">Oferta</a>
           <button type="button" className="exn-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(true)}>
             <span /><span /><span />
           </button>
