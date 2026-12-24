@@ -1574,7 +1574,10 @@
   }
 
   /* BANER MATURY (pod listą ćwiczeń) — ten sam układ co baner bloga, w lawendzie i różu */
-  .eg-matban{ background:#efe8fb; margin:40px auto 10px; }
+  .eg-matban{ background:#efe8fb; margin:40px auto 0; }
+  /* baner matury zamyka listę ćwiczeń — pod nim tylko mały odstęp do stopki (wcześniej 90 px + 48 px pustego miejsca) */
+  .eg-wrap{ padding-bottom:16px !important; }
+  .eg-footer{ margin-top:32px !important; }
   .eg-matban .eg-bb-title span:first-child{ color:var(--eg-magenta); }
   .eg-matban .eg-bb-title span{ color:#2e2a33; }
   .eg-matban .eg-bb-sub{ color:#4b4466 !important; }
