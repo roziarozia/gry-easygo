@@ -106,8 +106,9 @@
   .gap-box, .gap-chip{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   /* jedno słowo w ramce (np. word families: CHANGE) - samo słowo, bez ramki i pigułki */
   .gap-box.gap-solo, html.mat .gap-box.gap-solo, html.eg-dark .gap-box.gap-solo, html.mat.eg-dark .gap-box.gap-solo{ background:none !important; border:none !important; padding:0 !important; margin:4px auto 12px; }
-  .gap-word{ font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(28px,4vw,38px); letter-spacing:3px; color:#ca4490; line-height:1.1; text-transform:uppercase; -webkit-user-select:none; user-select:none; }
-  html.eg-dark .gap-word{ color:#e27bb6; }
+  /* uwaga: .gap-word to wpisana odpowiedź w zdaniu, więc słowo bazowe ma własną klasę .gap-base */
+  .gap-base{ font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(28px,4vw,38px); letter-spacing:3px; color:#ca4490; line-height:1.1; text-transform:uppercase; -webkit-user-select:none; user-select:none; }
+  html.eg-dark .gap-base{ color:#e27bb6; }
   .eg-nopaste-tip{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:9999; background:#2c2540; color:#fff; font-family:'Outfit',sans-serif; font-weight:600; font-size:14px; padding:10px 18px; border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.18); opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; text-align:center; }
   .eg-nopaste-tip.on{ opacity:1; }
   /* .say (głośniczek) i .dial (AmE/BrE) NIE należą do listy wyżej: siedzą wyłącznie
@@ -3717,7 +3718,7 @@ function renderGap(){
         var boxWords = boxTxt.split('·').map(function(w){ return w.trim(); }).filter(Boolean);
         if(boxWords.length === 1){
           // jedno słowo bazowe (word families) - pokazujemy je jako wyróżnione słowo, bez ramki
-          gapBoxEl.innerHTML = '<span class="gap-word">' + escChip(boxWords[0]) + '</span>';
+          gapBoxEl.innerHTML = '<span class="gap-base">' + escChip(boxWords[0]) + '</span>';
           gapBoxEl.classList.add('gap-solo');
         } else {
           gapBoxEl.innerHTML = boxWords.map(function(w){ return '<span class="gap-chip">' + escChip(w) + '</span>'; }).join('');
