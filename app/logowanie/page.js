@@ -523,6 +523,35 @@ const CSS = `
   .eg-sent-tip strong{ display:block; color:var(--eg-ink); margin-bottom:2px; }
   .eg-sent-small{ margin-top:16px; font-size:13px; color:var(--eg-muted); }
 
+  /* TRYB CIEMNY — cała strona logowania (tło, powitanie po lewej i formularz po prawej), te same kolory co reszta serwisu */
+  html.eg-dark .eg-wrap{ --eg-ink:#e8e6ef; --eg-muted:#a29caf; --eg-line:#363850; background:#1a1b26; }
+  html.eg-dark .eg-shell{ background:#24263a; border-color:#363850; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+  html.eg-dark .eg-hello{ background:#2b2440; border-right-color:#3a3352; border-bottom-color:#3a3352; }
+  html.eg-dark .eg-hello-lead, html.eg-dark .eg-sent-p{ color:#cfc8de; }
+  html.eg-dark .eg-hello-list span{ color:#b8b1c8; }
+  html.eg-dark main.eg-card{ background:#24263a !important; }
+  html.eg-dark .eg-tabs{ background:#1f2030; }
+  html.eg-dark .eg-tab.active{ background:#2f3147; color:#f4a8d0; box-shadow:none; }
+  html.eg-dark .eg-field input{ background:#1f2030; color:var(--eg-ink); border-color:#3f4468; }
+  html.eg-dark .eg-field input::placeholder{ color:#8a84a0; }
+  html.eg-dark .eg-field input:focus{ border-color:#e27bb6; }
+  html.eg-dark .eg-google, html.eg-dark .eg-ghost{ background:#2f3147; color:var(--eg-ink); border-color:#3f4468; }
+  html.eg-dark .eg-google:hover, html.eg-dark .eg-ghost:hover{ background:#363850; border-color:#4a4e6e; }
+  html.eg-dark .eg-link-inline, html.eg-dark .eg-foot a{ color:#f4a8d0; }
+  html.eg-dark .eg-offer-banner{ background:#3a2232; border-color:#5a3a4f; }
+  html.eg-dark .eg-offer-banner strong{ color:#f4a8d0; }
+  html.eg-dark .eg-inapp{ background:#2b2440; border-color:#4a3f6e; }
+  html.eg-dark .eg-inapp strong{ color:#c3b2ee; }
+  html.eg-dark .eg-inapp-btn.alt{ background:transparent; color:#f4a8d0 !important; border-color:#e27bb6; }
+  html.eg-dark .eg-inapp-small{ color:#a29caf; }
+  html.eg-dark .eg-role-opts button{ background:#1f2030; border-color:#3f4468; }
+  html.eg-dark .eg-role-opts button.active{ background:#3a2232; border-color:#6d3a5c; color:#f4a8d0; }
+  html.eg-dark .eg-msg.err{ background:#3a2226; color:#f2a5a5; }
+  html.eg-dark .eg-msg.ok, html.eg-dark .eg-sent-badge{ background:#1f3a2c; color:#8fdcb3; }
+  html.eg-dark .eg-sent-mail{ color:#f4a8d0; }
+  html.eg-dark .eg-sent-tip{ background:#2f2a1c; border-color:#5a4d28; color:#e9e2c2; }
+  html.eg-dark .eg-news-title{ color:#f07bbd; }
+
   @media (max-width:820px){
     .eg-wrap{ padding:16px; align-items:flex-start; }
     .eg-shell{ grid-template-columns:1fr; border-radius:22px; }
