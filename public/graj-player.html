@@ -4321,7 +4321,8 @@ function renderReading(){
       imgWrap.style.display = 'none';
     }
   }
-  box.innerHTML = buildReadingHTML(slide);
+  // źródła tekstu („Na podstawie: …”) pod ostatnim slajdem czytanki
+  box.innerHTML = buildReadingHTML(slide) + (rIdx === READING.length - 1 ? egSrcHtml() : '');
   // wykryj dotyk: telefon/tablet → klikanie; komputer → najeżdżanie (klik też działa)
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   function showPop(el){
