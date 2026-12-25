@@ -70,7 +70,7 @@ export function MaturaFooter() {
       </nav>
       <p className="mt-foot-note">Masz pytanie albo coś nie działa? Napisz do nas: <a href="mailto:info@easygo-english.pl">info@easygo-english.pl</a></p>
       <p className="mt-foot-legal">Ćwiczenia są autorskie i wzorowane na formule egzaminu maturalnego. EasyWonders nie jest związane z Centralną Komisją Egzaminacyjną.</p>
-      <p className="mt-foot-copy">© {new Date().getFullYear()} EasyWonders</p>
+      <p className="mt-foot-copy">© {new Date().getFullYear()} EasyWonders. Wszelkie prawa zastrzeżone.<br />Kopiowanie i rozpowszechnianie treści bez zgody jest zabronione.</p>
     </footer>
   );
 }
