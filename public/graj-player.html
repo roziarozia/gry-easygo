@@ -995,6 +995,8 @@
   #quiz > #qNav, #gap > #gNav{ margin-top:auto; }
   /* link „‹ poprzednie” w gap-fill zajmuje miejsce także na 1. pytaniu (niewidoczny), żeby „Dalej” nie skakało */
   #gap > #gPrev.hidden{ display:inline-block !important; visibility:hidden; }
+  /* quiz: Wstecz (1. pytanie) i Dalej (przed odpowiedzią) są niewidoczne, ale trzymają miejsce — Dalej zawsze w tym samym miejscu */
+  #qNav > .q-next.hidden{ display:inline-block !important; visibility:hidden; }
   /* READING — czytanka */
   .reading-img{
     width:100%;
@@ -1030,6 +1032,10 @@
     overflow-x:hidden;
   }
   .reading-text p{ margin:0 0 14px; }
+  /* obrazek + tekst slajdu czytanki; wysokość = najdłuższy slajd (ustawiana w lockReadingHeight),
+     żeby przyciski Dalej/Wstecz nie skakały między slajdami */
+  .reading-body{ width:100%; display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .reading-measure{ position:absolute; left:0; right:0; top:0; visibility:hidden; pointer-events:none; z-index:-1; }
   /* ARTICLE-GAP: tekst z lukami */
   #artgap{ display:flex; flex-direction:column; }
   .frame.artgap-mode{ aspect-ratio:auto; height:auto; max-height:none; justify-content:flex-start; align-items:stretch; padding:40px 36px 44px; }
@@ -2164,8 +2170,10 @@
       <div style="text-align:center;width:100%">
         <button class="reading-say" id="rSay" title="Odsłuchaj tekst" aria-label="Odsłuchaj tekst"><span aria-hidden="true">🔊</span> Odsłuchaj</button>
       </div>
-      <div class="reading-img" id="readingImg" style="display:none"><img id="readingImgTag" alt=""></div>
-      <div class="reading-text" id="readingText"></div>
+      <div class="reading-body" id="readingBody">
+        <div class="reading-img" id="readingImg" style="display:none"><img id="readingImgTag" alt=""></div>
+        <div class="reading-text" id="readingText"></div>
+      </div>
       <div class="reading-hint" id="readingHint" data-i18n="Najedź lub kliknij podkreślone słowo, żeby zobaczyć tłumaczenie">Najedź lub kliknij podkreślone słowo, żeby zobaczyć tłumaczenie</div>
       <div class="nav" id="rNav">
         <button class="btn btn-secondary" id="rPrev" data-i18n="Wstecz">Wstecz</button>
@@ -4270,7 +4278,40 @@ function startReading(){
   rIdx = 0;
   show(readingSec);
   renderReading();
+  lockReadingHeight();
+  // obrazki slajdów wczytują się później i zmieniają wysokość — po wczytaniu mierzymy jeszcze raz
+  READING.forEach(function(sl){
+    if(!sl.image_url) return;
+    var im = new Image();
+    im.onload = im.onerror = function(){ lockReadingHeight(); };
+    im.src = sl.image_url;
+  });
 }
+// Wszystkie slajdy czytanki mają wysokość najdłuższego slajdu, żeby przycisk Dalej był zawsze w tym samym miejscu.
+// Każdy slajd renderujemy w niewidocznym pudełku o tej samej szerokości i bierzemy największą wysokość.
+function lockReadingHeight(){
+  var bodyEl = document.getElementById('readingBody');
+  if(!bodyEl || !READING.length || readingSec.classList.contains('hidden')) return;
+  var m = document.createElement('div');
+  m.className = 'reading-body reading-measure';
+  m.style.width = bodyEl.offsetWidth + 'px';
+  readingSec.style.position = 'relative';
+  readingSec.appendChild(m);
+  var max = 0;
+  READING.forEach(function(sl, i){
+    m.innerHTML = (sl.image_url ? '<div class="reading-img"><img alt="" src="' + escapeHtml(sl.image_url) + '"></div>' : '')
+      + '<div class="reading-text">' + buildReadingHTML(sl) + (i === READING.length - 1 ? egSrcHtml() : '') + '</div>';
+    max = Math.max(max, m.offsetHeight);
+  });
+  m.remove();
+  bodyEl.style.minHeight = max ? Math.ceil(max) + 'px' : '';
+}
+(function(){
+  var t = null;
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(lockReadingHeight, 150); });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(lockReadingHeight, 60); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ lockReadingHeight(); });
+})();
 // zamienia tekst na HTML z klikalnymi słowami ze słowniczka
 function buildReadingHTML(slide){
   var body = slide.body || '';
@@ -4369,10 +4410,12 @@ function renderReading(){
   var total = READING.length;
   document.getElementById('rProgress').textContent = (rIdx + 1) + ' / ' + total;
   document.getElementById('rBar').style.width = total ? (((rIdx + 1) / total) * 100 + '%') : '0%';
-  document.getElementById('rPrev').style.display = rIdx > 0 ? '' : 'none';
+  // Wstecz na 1. slajdzie jest niewidoczny, ale zajmuje miejsce — inaczej Dalej przesuwa się w bok
+  document.getElementById('rPrev').style.visibility = rIdx > 0 ? 'visible' : 'hidden';
   document.getElementById('rNext').textContent = (rIdx === total - 1) ? t('Zakończ') : t('Dalej');
-  document.getElementById('readingHint').style.display =
-    (slide.glossary && slide.glossary.length) ? 'block' : 'none';
+  // podpowiedź też tylko chowamy (nie usuwamy z układu), żeby przyciski nie podskakiwały
+  document.getElementById('readingHint').style.visibility =
+    (slide.glossary && slide.glossary.length) ? 'visible' : 'hidden';
 }
 function nextReading(){
   if(rIdx < READING.length - 1){ rIdx++; renderReading(); }
