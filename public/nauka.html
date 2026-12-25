@@ -253,6 +253,7 @@
   .foot a{ color:var(--magenta); font-family:'Outfit',sans-serif; font-weight:600; text-decoration:none; font-size:13.5px; }
   .foot .foot-links{ font-size:12px; color:var(--muted); margin-top:8px; }
   .foot .foot-links a{ font-weight:500; font-size:12px; color:var(--muted); }
+  .foot .foot-copy{ font-size:11.5px; line-height:1.5; color:var(--muted); margin:10px auto 0; max-width:340px; }
   /* stopka jak na stronie głównej: Kontakt, mail do zgłaszania problemów i więcej miejsca na dole */
   .foot{ padding-bottom:44px; }
   .foot .foot-contact{ margin:12px 0 14px; }
@@ -641,6 +642,7 @@ AAAAAA==") no-repeat center/contain; }
       <a href="/regulamin">Regulamin</a> ·
       <a href="/polityka-prywatnosci">Polityka prywatności</a>
     </div>
+    <p class="foot-copy">© <span class="eg-cy">2026</span> EasyWonders. Wszelkie prawa zastrzeżone.<br>Kopiowanie i rozpowszechnianie treści bez zgody jest zabronione.</p>
   </footer>
 </article>
 
@@ -652,6 +654,8 @@ AAAAAA==") no-repeat center/contain; }
     <a href="/regulamin">Regulamin</a> ·
     <a href="/polityka-prywatnosci">Polityka prywatności</a>
   </div>
+  <p class="foot-copy">© <span class="eg-cy">2026</span> EasyWonders. Wszelkie prawa zastrzeżone.<br>Kopiowanie i rozpowszechnianie treści bez zgody jest zabronione.</p>
+  <script>document.querySelectorAll('.eg-cy').forEach(function(e){e.textContent=new Date().getFullYear();});</script>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
