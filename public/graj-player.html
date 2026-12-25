@@ -1007,10 +1007,12 @@
   .reading-img img{
     display:block;
     margin:0 auto;
-    max-width:min(420px,100%);
-    max-height:34vh;    /* ogranicza wysokość, żeby tekst zawsze się zmieścił na slajdzie */
-    width:auto;
+    /* każdy obrazek w tym samym pudełku 3:2 (pion czy poziom), żeby wszystkie slajdy miały równą wysokość
+       i pod tekstem nie zostawała pusta przestrzeń; contain = nic nie jest ucinane */
+    width:min(420px,100%);
+    aspect-ratio:3 / 2;
     height:auto;
+    max-height:34vh;    /* ogranicza wysokość, żeby tekst zawsze się zmieścił na slajdzie */
     object-fit:contain;
     border-radius:16px;
   }
