@@ -4295,8 +4295,9 @@ function lockReadingHeight(){
   var m = document.createElement('div');
   m.className = 'reading-body reading-measure';
   m.style.width = bodyEl.offsetWidth + 'px';
-  readingSec.style.position = 'relative';
-  readingSec.appendChild(m);
+  // pudełko pomiarowe wkładamy do środka bloku tekstu (position:absolute, więc nie rusza układu);
+  // NIE ustawiamy position na sekcji — pasek postępu i licznik są pozycjonowane względem karty
+  bodyEl.appendChild(m);
   var max = 0;
   READING.forEach(function(sl, i){
     m.innerHTML = (sl.image_url ? '<div class="reading-img"><img alt="" src="' + escapeHtml(sl.image_url) + '"></div>' : '')
