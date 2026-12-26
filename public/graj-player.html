@@ -1155,6 +1155,28 @@
   }
   .reading-say:hover{ background:rgba(202,68,144,.16); transform:translateY(-1px); }
   html.eg-dark .reading-say{ color:#f4a8d0; background:rgba(244,168,208,.12); border-color:rgba(244,168,208,.35); }
+  .reading-say svg{ width:18px; height:18px; flex:0 0 auto; }
+  .btn-podcast{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .btn-podcast svg{ width:17px; height:17px; flex:0 0 auto; }
+  .podcast-note{ flex-basis:100%; text-align:center; font-family:'Quicksand',sans-serif; font-weight:600; font-size:12.5px; color:var(--muted); margin-top:-4px; }
+  #cover.has-image .podcast-note{ color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.55); }
+  #cover:not(.has-image) .podcast-note{ margin-bottom:26px; }   /* nie najeżdża na podpis easygo-english.pl */
+  .reading-full-label{ margin-top:6px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:11.5px; color:var(--magenta); }
+  html.eg-dark .reading-full-label{ color:#f4a8d0; }
+  .reading-audio{ display:flex; flex-direction:column; align-items:center; width:100%; margin:0 auto 16px; }
+  .reading-audio .reading-say{ margin:0; }
+  .reading-timeline{ display:flex; align-items:center; gap:10px; width:min(420px,100%); margin-top:10px; }
+  .reading-timeline.off{ display:none; }
+  .reading-timeline input[type=range]{
+    -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:6px; margin:0; border-radius:999px; cursor:pointer;
+    background:linear-gradient(to right, var(--magenta) 0, var(--magenta) var(--p,0%), rgba(202,68,144,.18) var(--p,0%), rgba(202,68,144,.18) 100%);
+  }
+  .reading-timeline input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--magenta); border:2px solid #fff; box-shadow:0 0 0 1px rgba(202,68,144,.35); cursor:pointer; }
+  .reading-timeline input[type=range]::-moz-range-thumb{ width:14px; height:14px; border-radius:50%; background:var(--magenta); border:2px solid #fff; cursor:pointer; }
+  .reading-timeline input[type=range]::-moz-range-track{ background:transparent; }
+  .reading-time{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; min-width:76px; text-align:right; }
+  html.eg-dark .reading-timeline input[type=range]{ background:linear-gradient(to right, #f4a8d0 0, #f4a8d0 var(--p,0%), rgba(244,168,208,.2) var(--p,0%), rgba(244,168,208,.2) 100%); }
+  html.eg-dark .reading-timeline input[type=range]::-webkit-slider-thumb{ background:#f4a8d0; border-color:#2a2430; }
   html.eg-dark .reading-word{ color:#f4a8d0; border-bottom-color:#f4a8d0; }
   .q-options{
     display:flex;
@@ -1936,6 +1958,10 @@
     'Czytaj': 'Read',
     'Odsłuchaj': 'Play',
     'Zatrzymaj': 'Pause',
+    'Wznów': 'Resume',
+    'Słuchaj całości': 'Listen to it all',
+    'w formie mini podcastu': 'as a mini podcast',
+    'Słuchasz całej czytanki': 'Listening to the whole reading',
     'Transkrypcja': 'Transcript',
     'Zobacz transkrypcję': 'Show transcript',
     'Ukryj transkrypcję': 'Hide transcript',
@@ -2005,6 +2031,8 @@
     if(lt) lt.textContent = (window.EG_LANG === 'en') ? 'PL' : 'EN';
     // atrybut lang na <html> dla poprawności/dostępności
     try{ document.documentElement.setAttribute('lang', window.EG_LANG); }catch(e){}
+    // przycisk odsłuchu czytanki (ikona + napis wg stanu nagrania)
+    try{ if(typeof refreshSayBtn === 'function') refreshSayBtn(); }catch(e){}
   };
 
   (function(){
@@ -2072,6 +2100,8 @@
         </div>
         <div id="coverSpeak" class="hidden">
           <button class="btn" id="startSpeakBtn">Let's talk</button>
+          <button class="btn btn-secondary btn-podcast hidden" id="startPodcastBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l3.5-4.5A.8.8 0 0 1 11 5v14a.8.8 0 0 1-1.5.5L6 15"/></svg><span data-i18n="Słuchaj całości">Słuchaj całości</span></button>
+          <span class="podcast-note hidden" id="podcastNote" data-i18n="w formie mini podcastu">w formie mini podcastu</span>
         </div>
         <div id="coverLocked" class="hidden">
           <div class="locked-box">
@@ -2173,8 +2203,13 @@
     <section id="reading" class="hidden">
       <div class="q-bar-track"><div class="q-bar" id="rBar"></div></div>
       <span class="q-progress" id="rProgress"></span>
-      <div style="text-align:center;width:100%">
-        <button class="reading-say" id="rSay" title="Odsłuchaj tekst" aria-label="Odsłuchaj tekst"><span aria-hidden="true">🔊</span> Odsłuchaj</button>
+      <div class="reading-audio">
+        <button class="reading-say" id="rSay" title="Odsłuchaj tekst" aria-label="Odsłuchaj tekst"></button>
+        <div class="reading-timeline off" id="rTimeline">
+          <input type="range" id="rSeek" min="0" max="1000" step="1" value="0" aria-label="Przewiń nagranie">
+          <span class="reading-time" id="rTime">0:00 / 0:00</span>
+        </div>
+        <div class="reading-full-label hidden" id="rFullLabel" data-i18n="Słuchasz całej czytanki">Słuchasz całej czytanki</div>
       </div>
       <div class="reading-body" id="readingBody">
         <div class="reading-img" id="readingImg" style="display:none"><img id="readingImgTag" alt=""></div>
@@ -2684,6 +2719,10 @@ async function markCompleted(score, scoreMax, answers){
       document.getElementById('coverModes').classList.add('hidden');
       document.getElementById('coverSpeak').classList.remove('hidden');
       document.getElementById('startSpeakBtn').textContent = t('Czytaj');
+      // „Słuchaj całości” (mini podcast) — tylko gdy czytanka ma nagranie całości
+      var maPodcast = !!GAME.reading_podcast_path;
+      document.getElementById('startPodcastBtn').classList.toggle('hidden', !maPodcast);
+      document.getElementById('podcastNote').classList.toggle('hidden', !maPodcast);
     }
     // Article-gap (tekst z lukami): jeden przycisk „Rozpocznij"
     if(GAME.template === 'article-gap'){
@@ -4282,6 +4321,7 @@ function finishArtgap(){
 
 function startReading(){
   rIdx = 0;
+  try{ stopReadingVoice(); }catch(e){}
   show(readingSec);
   renderReading();
   lockReadingHeight();
@@ -4371,6 +4411,7 @@ function renderReading(){
   }
   // źródła tekstu („Na podstawie: …”) pod ostatnim slajdem czytanki
   box.innerHTML = buildReadingHTML(slide) + (rIdx === READING.length - 1 ? egSrcHtml() : '');
+  updateReadingTimeline();
   // wykryj dotyk: telefon/tablet → klikanie; komputer → najeżdżanie (klik też działa)
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   function showPop(el){
@@ -4475,14 +4516,53 @@ function showReadingEnd(){
 // Fallback: gdy slajd nie ma nagrania (stare czytanki), czyta głosem przeglądarki jak dawniej.
 var readingAudio = null;          // aktualny obiekt Audio (plik Google)
 var readingAudioCache = {};       // position -> podpisany URL (żeby nie pytać funkcji co klik)
+var readingSeeking = false;       // użytkownik przeciąga suwak osi czasu
+var readingFull = false;          // tryb „Słuchaj całości” (jedno nagranie całej czytanki)
+var readingFullMarks = [];        // [{idx, start}] — od której sekundy zaczyna się slajd (indeks w READING)
+var readingPodcastCache = null;   // {url, marks} nagrania całości
 
-function resetSayBtn(){
+var SAY_IC_VOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l3.5-4.5A.8.8 0 0 1 11 5v14a.8.8 0 0 1-1.5.5L6 15"/></svg>';
+var SAY_IC_PAUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+function sayLabel(k){ return window.t ? window.t(k) : k; }
+function setSayBtn(icon, key){
   var b = document.getElementById('rSay');
-  if(b) b.innerHTML = '<span aria-hidden="true">🔊</span> ' + (window.t ? window.t('Odsłuchaj') : 'Odsłuchaj');
+  if(b) b.innerHTML = icon + ' ' + sayLabel(key);
 }
-function setSayBtnStop(){
-  var b = document.getElementById('rSay');
-  if(b) b.innerHTML = '<span aria-hidden="true">⏸</span> ' + (window.t ? window.t('Zatrzymaj') : 'Zatrzymaj');
+function resetSayBtn(){ setSayBtn(SAY_IC_VOL, 'Odsłuchaj'); }
+function setSayBtnStop(){ setSayBtn(SAY_IC_PAUSE, 'Zatrzymaj'); }
+function setSayBtnResume(){ setSayBtn(SAY_IC_VOL, 'Wznów'); }
+function refreshSayBtn(){
+  var a = readingAudio;
+  if(a && !a.paused) setSayBtnStop();
+  else if(a && a.currentTime > 0 && !a.ended) setSayBtnResume();
+  else if(window.speechSynthesis && speechSynthesis.speaking) setSayBtnStop();
+  else resetSayBtn();
+}
+resetSayBtn();
+
+// oś czasu nagrania (pod przyciskiem) — tylko dla slajdów z nagraniem
+function fmtAudioTime(sec){
+  if(!isFinite(sec) || sec < 0) sec = 0;
+  var m = Math.floor(sec / 60), x = Math.floor(sec % 60);
+  return m + ':' + (x < 10 ? '0' : '') + x;
+}
+function paintReadingTimeline(){
+  var seek = document.getElementById('rSeek'), tm = document.getElementById('rTime');
+  if(!seek || !tm) return;
+  var a = readingAudio, dur = (a && isFinite(a.duration)) ? a.duration : 0;
+  var cur = a ? a.currentTime : 0;
+  if(!readingSeeking) seek.value = dur ? Math.round(cur / dur * 1000) : 0;
+  seek.style.setProperty('--p', (seek.value / 10) + '%');
+  var shown = readingSeeking && dur ? seek.value / 1000 * dur : cur;
+  tm.textContent = fmtAudioTime(shown) + ' / ' + (dur ? fmtAudioTime(dur) : '0:00');
+}
+function updateReadingTimeline(){
+  var tl = document.getElementById('rTimeline');
+  var slide = (typeof READING !== 'undefined' && READING) ? READING[rIdx] : null;
+  if(tl) tl.classList.toggle('off', !(readingFull || (slide && slide.audio_path)));
+  var fl = document.getElementById('rFullLabel');
+  if(fl) fl.classList.toggle('hidden', !readingFull);
+  paintReadingTimeline();
 }
 
 // pobierz podpisany URL nagrania danego slajdu (z pamięcią podręczną)
@@ -4520,44 +4600,222 @@ function readingSpeakFallback(slide, btn){
   speechSynthesis.speak(u);
 }
 
-document.getElementById('rSay').addEventListener('click', async function(){
-  var btn = this;
+// załaduj nagranie slajdu i zacznij grać (opcjonalnie od ułamka 0–1 długości)
+// podpisany adres nagrania CAŁEJ czytanki + znaczniki początków slajdów
+async function readingPodcastData(){
+  if(readingPodcastCache) return readingPodcastCache;
   try{
-    // drugie kliknięcie w trakcie → zatrzymaj (plik albo głos przeglądarki)
-    if(readingAudio && !readingAudio.paused){
-      readingAudio.pause(); readingAudio.currentTime = 0; readingAudio = null;
-      resetSayBtn(); return;
+    var data = null;
+    if(typeof _db !== 'undefined' && _db && _db.functions){
+      var r = await _db.functions.invoke('reading-audio', { body: { game_id: GAME.id, full: true } });
+      if(r && r.data && r.data.ok && r.data.url) data = r.data;
     }
+    if(!data){
+      var res = await fetch(SUPA_URL + '/functions/v1/reading-audio', {
+        method: 'POST',
+        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game_id: GAME.id, full: true })
+      });
+      var d = await res.json();
+      if(d && d.ok && d.url) data = d;
+    }
+    if(data){ readingPodcastCache = { url: data.url, marks: data.marks || [] }; return readingPodcastCache; }
+  }catch(e){}
+  return null;
+}
+// który slajd (indeks w READING) gra w danej sekundzie nagrania całości
+function readingFullIdxAt(sec){
+  var idx = 0;
+  for(var i = 0; i < readingFullMarks.length; i++){
+    if(sec + 0.05 >= readingFullMarks[i].start) idx = readingFullMarks[i].idx;
+  }
+  return idx;
+}
+function readingFullStartOf(idx){
+  for(var i = 0; i < readingFullMarks.length; i++){ if(readingFullMarks[i].idx === idx) return readingFullMarks[i].start; }
+  return null;
+}
+// ekran blokady telefonu / słuchawki: tytuł, okładka i przyciski (jak w aplikacji z podcastami)
+function readingMediaSession(on){
+  if(!('mediaSession' in navigator)) return;
+  var ms = navigator.mediaSession;
+  var h = function(name, fn){ try{ ms.setActionHandler(name, on ? fn : null); }catch(e){} };
+  if(on){
+    try{
+      ms.metadata = new MediaMetadata({
+        title: (GAME && GAME.title) || 'Czytanka',
+        artist: 'EasyWonders',
+        album: 'Czytanka' + (GAME && GAME.level ? ' ' + GAME.level : ''),
+        artwork: (GAME && GAME.cover_url) ? [{ src: GAME.cover_url, sizes: '512x512' }] : []
+      });
+    }catch(e){}
+  } else { try{ ms.metadata = null; }catch(e){} }
+  h('play', function(){ if(readingAudio) readingAudio.play().catch(function(){}); });
+  h('pause', function(){ if(readingAudio) readingAudio.pause(); });
+  h('seekbackward', function(d){ if(readingAudio) readingAudio.currentTime = Math.max(0, readingAudio.currentTime - ((d && d.seekOffset) || 10)); });
+  h('seekforward', function(d){ if(readingAudio) readingAudio.currentTime = Math.min(readingAudio.duration || 0, readingAudio.currentTime + ((d && d.seekOffset) || 10)); });
+  h('seekto', function(d){ if(readingAudio && d && isFinite(d.seekTime)) readingAudio.currentTime = d.seekTime; });
+  h('previoustrack', function(){ readingFullJump(-1); });
+  h('nexttrack', function(){ readingFullJump(1); });
+}
+// w trybie całości: przeskok o slajd (Dalej/Wstecz, przyciski na ekranie blokady)
+function readingFullJump(dir){
+  var a = readingAudio;
+  if(!readingFull || !a) return false;
+  var cel = rIdx + dir;
+  var start = readingFullStartOf(cel);
+  if(cel < 0 || start === null) return false;
+  a.currentTime = start;
+  rIdx = cel; renderReading();
+  return true;
+}
+// wspólne zdarzenia odtwarzania (slajd albo całość)
+function wireReadingAudio(a, frac, slide, btn){
+  a.preload = 'auto';
+  a.addEventListener('loadedmetadata', function(){
+    if(frac > 0 && isFinite(a.duration)) a.currentTime = frac * a.duration;
+    paintReadingTimeline();
+  });
+  a.addEventListener('timeupdate', function(){
+    if(readingAudio !== a) return;
+    if(readingFull && !readingSeeking){
+      var idx = readingFullIdxAt(a.currentTime);
+      if(idx !== rIdx && READING[idx]){ rIdx = idx; renderReading(); }
+    }
+    paintReadingTimeline();
+  });
+  a.addEventListener('play', function(){ if(readingAudio === a) setSayBtnStop(); });
+  a.addEventListener('pause', function(){
+    if(readingAudio === a && !a.ended) setSayBtnResume();
+  });
+  a.addEventListener('ended', function(){
+    if(readingAudio !== a) return;
+    // pojedynczy slajd: pasek wraca na początek; całość: zostajemy na ostatnim slajdzie
+    // (kolejny klik i tak zagra od początku)
+    if(!readingFull) a.currentTime = 0;
+    resetSayBtn(); paintReadingTimeline();
+  });
+  a.onerror = function(){
+    if(readingAudio !== a) return;
+    readingAudio = null;
+    if(readingFull){ resetSayBtn(); paintReadingTimeline(); }
+    else readingSpeakFallback(slide, btn);
+  };
+  setSayBtnStop();
+  a.play().catch(function(){
+    if(readingAudio !== a) return;
+    if(readingFull){ setSayBtnResume(); }          // np. przeglądarka wstrzymała autoodtwarzanie — klik „Wznów”
+    else { readingAudio = null; readingSpeakFallback(slide, btn); }
+  });
+}
+// tryb „Słuchaj całości”: jedno nagranie, slajdy przełączają się same
+async function playReadingFull(frac){
+  var btn = document.getElementById('rSay');
+  btn.innerHTML = SAY_IC_VOL + ' …';
+  var d = await readingPodcastData();
+  if(!readingFull) return;                           // w międzyczasie wyszła z trybu całości
+  if(!d){ resetSayBtn(); return; }
+  readingFullMarks = [];
+  (d.marks || []).forEach(function(m){
+    var idx = READING.findIndex(function(s){ return s.position === m.position; });
+    if(idx >= 0) readingFullMarks.push({ idx: idx, start: Number(m.start) || 0 });
+  });
+  if(!frac && rIdx > 0){
+    // start od bieżącego slajdu (np. po błędzie albo ponownym kliknięciu)
+    var st = readingFullStartOf(rIdx);
+    if(st !== null) frac = -st;                      // ujemne = sekunda, nie ułamek
+  }
+  var a = new Audio(d.url);
+  readingAudio = a;
+  if(frac < 0){
+    var sec = -frac;
+    a.addEventListener('loadedmetadata', function(){ a.currentTime = sec; });
+    frac = 0;
+  }
+  readingMediaSession(true);
+  wireReadingAudio(a, frac, READING[rIdx], btn);
+}
+function startReadingPodcast(){
+  startReading();
+  readingFull = true;
+  updateReadingTimeline();
+  playReadingFull(0);
+}
+
+async function playReadingFrom(frac){
+  if(readingFull) return playReadingFull(frac);
+  var btn = document.getElementById('rSay');
+  var slide = READING[rIdx];
+  if(!slide) return;
+  if(slide.audio_path){
+    var myIdx = rIdx;
+    btn.innerHTML = SAY_IC_VOL + ' …';
+    var url = await readingAudioUrl(slide);
+    if(myIdx !== rIdx) return;                       // w międzyczasie zmieniono slajd
+    if(url){
+      var a = new Audio(url);
+      readingAudio = a;
+      wireReadingAudio(a, frac, slide, btn);
+      return;
+    }
+  }
+  readingSpeakFallback(slide, btn);
+}
+
+document.getElementById('rSay').addEventListener('click', function(){
+  try{
+    // nagranie już załadowane → pauza / wznów od miejsca zatrzymania
+    if(readingAudio){
+      if(readingAudio.paused) readingAudio.play().catch(function(){});
+      else readingAudio.pause();
+      return;
+    }
+    // głos przeglądarki (stare czytanki bez nagrania) → drugi klik zatrzymuje
     if(window.speechSynthesis && speechSynthesis.speaking){
       speechSynthesis.cancel(); resetSayBtn(); return;
     }
-    var slide = READING[rIdx];
-    if(!slide) return;
-
-    // spróbuj ładnego głosu Google (plik); jak brak nagrania → głos przeglądarki
-    if(slide.audio_path){
-      btn.innerHTML = '<span aria-hidden="true">⏳</span> …';
-      var url = await readingAudioUrl(slide);
-      if(url){
-        readingAudio = new Audio(url);
-        readingAudio.onended = function(){ readingAudio = null; resetSayBtn(); };
-        readingAudio.onerror = function(){ readingAudio = null; readingSpeakFallback(slide, btn); };
-        setSayBtnStop();
-        readingAudio.play().catch(function(){ readingAudio = null; readingSpeakFallback(slide, btn); });
-        return;
-      }
-    }
-    readingSpeakFallback(slide, btn);
+    playReadingFrom(0);
   }catch(e){}
 });
-// przy zmianie slajdu zatrzymaj odtwarzanie (plik i głos przeglądarki) i zresetuj przycisk
+
+// przewijanie suwakiem: w trakcie przeciągania tylko podgląd czasu, po puszczeniu skok
+(function(){
+  var seek = document.getElementById('rSeek');
+  if(!seek) return;
+  seek.addEventListener('input', function(){ readingSeeking = true; paintReadingTimeline(); });
+  seek.addEventListener('change', function(){
+    readingSeeking = false;
+    var frac = seek.value / 1000;
+    var a = readingAudio;
+    if(a && isFinite(a.duration)){
+      a.currentTime = frac * a.duration;
+      if(readingFull){
+        var idx = readingFullIdxAt(a.currentTime);
+        if(idx !== rIdx && READING[idx]){ rIdx = idx; renderReading(); }
+      }
+      paintReadingTimeline();
+    } else if(!a){
+      playReadingFrom(frac);                         // przewinięcie przed startem → graj od tego miejsca
+    }
+  });
+})();
+
+// przy zmianie slajdu zatrzymaj odtwarzanie (plik i głos przeglądarki) i zresetuj przycisk + oś czasu
 function stopReadingVoice(){
-  try{ if(readingAudio){ readingAudio.pause(); readingAudio = null; } }catch(e){}
+  try{ if(readingAudio){ var a = readingAudio; readingAudio = null; a.pause(); } }catch(e){}
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  readingSeeking = false;
+  if(readingFull){ readingFull = false; readingFullMarks = []; readingMediaSession(false); }
   resetSayBtn();
+  updateReadingTimeline();
 }
-document.getElementById('rNext').addEventListener('click', function(){ stopReadingVoice(); nextReading(); });
-document.getElementById('rPrev').addEventListener('click', function(){ stopReadingVoice(); prevReading(); });
+// w trybie całości Dalej/Wstecz przeskakują w nagraniu do początku slajdu (nagranie gra dalej)
+document.getElementById('rNext').addEventListener('click', function(){ if(readingFullJump(1)) return; stopReadingVoice(); nextReading(); });
+document.getElementById('rPrev').addEventListener('click', function(){ if(readingFullJump(-1)) return; stopReadingVoice(); prevReading(); });
+document.getElementById('startPodcastBtn').addEventListener('click', function(){
+  try{ if(window.parent && window.parent !== window){ window.parent.postMessage({ egExerciseStarted: { mode: 'startPodcastBtn' } }, '*'); } }catch(e){}
+  startReadingPodcast();
+});
 document.getElementById('startSpeakBtn').addEventListener('click', function(){
   if(GAME && GAME.template === 'listening') startListening();
   else if(GAME && GAME.template === 'reading') startReading();
