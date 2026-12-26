@@ -1505,7 +1505,11 @@
   @media (max-width:560px){
     .frame{padding:60px 20px 56px;height:min(560px,72vh);}
     .frame.slide-mode{padding:0;}
-    .frame.reading-mode{height:auto;max-height:none;padding:48px 20px 40px;}
+    .frame.reading-mode{height:auto;max-height:none;padding:46px 14px 36px;}
+    /* CZYTANKA na telefonie: mniejsze marginesy i odrobinę mniejsza czcionka — więcej słów w linijce */
+    .stage:has(.frame.reading-mode){padding-left:8px;padding-right:8px;}
+    .frame.reading-mode .reading-text{font-size:15px;line-height:1.6;padding:2px 0;}
+    .frame.reading-mode .reading-text p{margin:0 0 11px;}
     .frame.artgap-mode{height:auto;max-height:none;padding:36px 16px 40px;justify-content:flex-start;}
     .btn{min-width:130px;font-size:15px;}
     .prompt{padding:10px 24px 12px;}
