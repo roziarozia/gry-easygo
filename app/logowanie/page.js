@@ -213,7 +213,12 @@ export default function Logowanie({ searchParams }) {
       }
     } catch (err) {
       let m = err.message || 'Coś poszło nie tak.';
-      if (/Invalid login credentials/i.test(m)) m = 'Nieprawidłowy e-mail lub hasło. Jeśli zakładasz konto przez Google, użyj przycisku „Kontynuuj z Google” zamiast hasła.';
+      if (/Invalid login credentials/i.test(m)) {
+        m = 'Nieprawidłowy e-mail lub hasło. Jeśli zakładasz konto przez Google, użyj przycisku „Kontynuuj z Google” zamiast hasła.';
+        // Zapisujemy nieudaną próbę: jeśli ta osoba przez godzinę na pewno się nie zaloguje,
+        // automatycznie dostanie od nas jeden mail z instrukcją ustawienia nowego hasła.
+        if (mode === 'login') { try { sb.rpc('eg_login_failed', { p_email: email }).then(() => {}, () => {}); } catch (e3) { /* nic */ } }
+      }
       if (/already registered/i.test(m)) m = 'To konto już istnieje. Zaloguj się.';
       if (/Email not confirmed/i.test(m)) { m = 'Twój adres e-mail nie jest jeszcze potwierdzony. Kliknij link z wiadomości, którą wysłaliśmy po rejestracji (sprawdź też spam).'; setNeedConfirm(email); }
       setMsg({ text: m, type: 'err' });
