@@ -42,6 +42,50 @@ async function getArticle(slug) {
   return rows && rows[0] ? rows[0] : null;
 }
 
+// Ćwiczenie podpięte pod artykuł (do kafelka „Twoja kolej!” wstawianego od razu po stronie serwera)
+async function getExercise(slug) {
+  if (!slug) return null;
+  const cols = 'slug,title,description,level,category,cover_url,matura,matura_section';
+  const url = `${SUPA_URL}/rest/v1/games?select=${cols}&published=eq.true&slug=eq.${encodeURIComponent(slug)}&limit=1`;
+  try {
+    const res = await fetch(url, { headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` }, next: { revalidate: 300 } });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows && rows[0] ? rows[0] : null;
+  } catch (e) { return null; }
+}
+
+const EX_CAT = { gramatyka: 'Gramatyka', slownictwo: 'Słownictwo', speaking: 'Speaking', reading: 'Reading', listening: 'Listening' };
+const MAT_SEC = { listening: 'Listening', reading: 'Reading', use: 'Use of English', writing: 'Writing', speaking: 'Matura ustna' };
+
+// Ten sam kafelek, który rysuje skrypt w nauka.html (renderPractice) — tu od razu w HTML,
+// żeby link do ćwiczenia widziały też Google i roboty AI (one nie uruchamiają skryptów).
+function practiceHtml(article, g) {
+  const head = (sub) => `<div class="pr-head"><strong>Twoja kolej!</strong><span>${sub}</span></div>`;
+  if (!g) {
+    return head('Utrwal wiedzę interaktywnymi ćwiczeniami z wyjaśnieniami.') +
+      `<a class="pr-btn" href="${esc(article.cta_link || '/?widok=cwiczenia')}">${esc(article.cta_label || 'Przejdź do ćwiczeń')}</a>`;
+  }
+  let thumb;
+  if (g.cover_url) {
+    thumb = `<div class="exc-thumb"><div class="exc-thumb-bg" style="background-image:url(${esc(g.cover_url)})"></div>` +
+      `<div class="exc-thumb-img" style="background-image:url(${esc(g.cover_url)})"></div></div>`;
+  } else if (g.matura) {
+    const sec = MAT_SEC[g.matura_section] || '';
+    thumb = `<div class="exc-thumb exc-thumb-mat"><span class="exc-thumb-mat-h">Matura</span>${sec ? `<span class="exc-thumb-mat-s">${esc(sec)}</span>` : ''}</div>`;
+  } else {
+    thumb = '<div class="exc-thumb exc-thumb-ph">EasyWonders</div>';
+  }
+  const lvl = g.level ? `<span class="exc-badge exc-badge-lvl">${esc(g.level)}</span>` : '';
+  const cat = g.category ? `<span class="exc-badge exc-badge-cat">${esc(EX_CAT[g.category] || g.category)}</span>` : '';
+  const desc = g.description ? `<p class="exc-desc">${esc(g.description)}</p>` : '';
+  const href = (g.matura ? '/matura/' : '/cwiczenie/') + encodeURIComponent(g.slug);
+  return head('Sprawdź, czy na pewno to rozumiesz:') +
+    `<a class="exc-card" href="${href}">${thumb}<div class="exc-body"><div class="exc-badges">${lvl}${cat}</div>` +
+    `<h3 class="exc-title">${esc(g.title)}</h3>${desc}` +
+    `<span class="exc-play"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Wypróbuj!</span></div></a>`;
+}
+
 export async function GET(request, { params }) {
   const slug = decodeURIComponent(params.slug || '');
   const reqUrl = new URL(request.url);
@@ -124,6 +168,10 @@ export async function GET(request, { params }) {
     : esc(title);
   html = swap(html, '<h1 id="artTitle"></h1>', `<h1 id="artTitle">${h1}</h1>`);
   html = swap(html, '<div class="art-content" id="artContent"></div>', `<div class="art-content" id="artContent">${article.body || ''}</div>`);
+
+  // 4) kafelek „Twoja kolej!” z linkiem do ćwiczenia — od razu w HTML (skrypt i tak go potem odświeży)
+  const exercise = await getExercise((article.exercise_slug || '').trim());
+  html = swap(html, '<div class="practice" id="artPractice"></div>', `<div class="practice" id="artPractice">${practiceHtml(article, exercise)}</div>`);
 
   return new Response(html, {
     status: 200,
