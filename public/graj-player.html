@@ -4709,10 +4709,23 @@ function wireReadingAudio(a, frac, slide, btn){
   });
 }
 // tryb „Słuchaj całości”: jedno nagranie, slajdy przełączają się same
+// Ładowanie nagrania trwa chwilę (pobranie adresu). Gdy w tym czasie ktoś kliknie jeszcze raz,
+// nie wolno uruchomić drugiego nagrania — wcześniej powstawały dwa i jednego nie dało się zatrzymać.
+var readingLoading = false;        // trwa pobieranie adresu nagrania
+var readingStartToken = 0;         // numer bieżącego uruchomienia; inny = uruchomienie anulowane
+function readingTakeOver(a){
+  // przed przypisaniem nowego nagrania zatrzymaj poprzednie (gdyby jakieś jeszcze grało)
+  try{ if(readingAudio && readingAudio !== a){ var old = readingAudio; readingAudio = null; old.pause(); } }catch(e){}
+  readingAudio = a;
+}
 async function playReadingFull(frac){
   var btn = document.getElementById('rSay');
+  var tok = ++readingStartToken;
+  readingLoading = true;
   btn.innerHTML = SAY_IC_VOL + ' …';
   var d = await readingPodcastData();
+  if(tok !== readingStartToken) return;              // w międzyczasie zatrzymano albo uruchomiono od nowa
+  readingLoading = false;
   if(!readingFull) return;                           // w międzyczasie wyszła z trybu całości
   if(!d){ resetSayBtn(); return; }
   readingFullMarks = [];
@@ -4726,7 +4739,7 @@ async function playReadingFull(frac){
     if(st !== null) frac = -st;                      // ujemne = sekunda, nie ułamek
   }
   var a = new Audio(d.url);
-  readingAudio = a;
+  readingTakeOver(a);
   if(frac < 0){
     var sec = -frac;
     a.addEventListener('loadedmetadata', function(){ a.currentTime = sec; });
@@ -4749,12 +4762,16 @@ async function playReadingFrom(frac){
   if(!slide) return;
   if(slide.audio_path){
     var myIdx = rIdx;
+    var tok = ++readingStartToken;
+    readingLoading = true;
     btn.innerHTML = SAY_IC_VOL + ' …';
     var url = await readingAudioUrl(slide);
+    if(tok !== readingStartToken) return;            // w międzyczasie zatrzymano albo uruchomiono od nowa
+    readingLoading = false;
     if(myIdx !== rIdx) return;                       // w międzyczasie zmieniono slajd
     if(url){
       var a = new Audio(url);
-      readingAudio = a;
+      readingTakeOver(a);
       wireReadingAudio(a, frac, slide, btn);
       return;
     }
@@ -4764,6 +4781,12 @@ async function playReadingFrom(frac){
 
 document.getElementById('rSay').addEventListener('click', function(){
   try{
+    // nagranie dopiero się ładuje → drugi klik anuluje start (nie uruchamia drugiego nagrania)
+    if(readingLoading){
+      readingLoading = false; readingStartToken++;
+      resetSayBtn(); updateReadingTimeline();
+      return;
+    }
     // nagranie już załadowane → pauza / wznów od miejsca zatrzymania
     if(readingAudio){
       if(readingAudio.paused) readingAudio.play().catch(function(){});
@@ -4802,6 +4825,7 @@ document.getElementById('rSay').addEventListener('click', function(){
 
 // przy zmianie slajdu zatrzymaj odtwarzanie (plik i głos przeglądarki) i zresetuj przycisk + oś czasu
 function stopReadingVoice(){
+  readingLoading = false; readingStartToken++;       // anuluj ładujące się nagranie
   try{ if(readingAudio){ var a = readingAudio; readingAudio = null; a.pause(); } }catch(e){}
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   readingSeeking = false;
