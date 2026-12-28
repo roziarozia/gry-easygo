@@ -95,14 +95,17 @@ async function getArticleForGame(game) {
 }
 
 // Inne ćwiczenia do panelu obok: najpierw pozostałe części tej samej serii,
-// potem ćwiczenia z tej samej kategorii i poziomu. Bez matury i bez ćwiczeń dla dzieci.
+// potem ćwiczenia z tej samej kategorii i poziomu. Bez matury.
+// Ćwiczenia dla dzieci i dla dorosłych się nie mieszają: przy ćwiczeniu dla dzieci
+// pokazujemy tylko inne ćwiczenia dla dzieci, przy zwykłym — tylko zwykłe.
 async function getRelatedGames(game, limit = 4) {
   const cols = 'slug,title,level,category,cover_url,is_premium,matura,for_kids';
   const out = [];
   const seen = new Set([game.slug]);
+  const dlaDzieci = !!game.for_kids;
   function add(rows) {
     (rows || []).forEach((g) => {
-      if (g.matura || g.for_kids) return;
+      if (g.matura || !!g.for_kids !== dlaDzieci) return;
       if (out.length < limit && !seen.has(g.slug)) { seen.add(g.slug); out.push(g); }
     });
   }
