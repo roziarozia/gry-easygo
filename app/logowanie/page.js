@@ -132,7 +132,7 @@ export default function Logowanie({ searchParams }) {
     if (window.supabase) { init(); }
     else {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.src = '/js/supabase.js';
       s.onload = init;
       s.onerror = zapas;
       document.head.appendChild(s);
