@@ -126,7 +126,7 @@ export default function Oferta() {
 
     // Supabase z CDN, potem oryginalny skrypt oferty
     const sdk = document.createElement('script');
-    sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    sdk.src = '/js/supabase.js';
     sdk.onload = () => {
       const s = document.createElement('script');
       s.textContent = b64decode(SCRIPT_B64);
