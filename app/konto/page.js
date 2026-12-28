@@ -332,7 +332,7 @@ export default function Konto() {
     if(window.supabase){ boot(); }
     else {
       var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      sc.src = '/js/supabase.js';
       sc.onload = boot;
       document.head.appendChild(sc);
     }
