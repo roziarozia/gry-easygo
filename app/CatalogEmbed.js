@@ -92,7 +92,7 @@ export default function CatalogEmbed() {
       processToken();
     } else {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.src = '/js/supabase.js';
       s.onload = processToken;
       document.head.appendChild(s);
     }
