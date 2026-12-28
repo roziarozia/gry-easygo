@@ -2574,6 +2574,9 @@ mNsAAAAAAAAAAA==">
         <option value="default" disabled hidden selected data-i18n="Sortuj według…">Sortuj według…</option>
         <option value="level" data-i18n="Poziom (A1 → C1)">Poziom (A1 → C1)</option>
         <option value="newest" data-i18n="Od najnowszych">Od najnowszych</option>
+        <option value="done_recent" class="eg-sort-done" hidden data-i18n="Ostatnio zrobione">Ostatnio zrobione</option>
+        <option value="done_weak" class="eg-sort-done" hidden data-i18n="Najsłabszy wynik">Najsłabszy wynik</option>
+        <option value="done_strong" class="eg-sort-done" hidden data-i18n="Najlepszy wynik">Najlepszy wynik</option>
       </select>
       <div class="eg-cols" id="egCols" role="group" aria-label="Liczba kolumn">
         <span class="eg-cols-label" data-i18n="Widok:">Widok:</span>
@@ -2859,6 +2862,7 @@ mNsAAAAAAAAAAA==">
   var wrSet = {};       // slug -> status wypracowania maturalnego (draft/submitted/graded)
   var hasTeacherMe = false; // czy zalogowany uczeń ma lektora (inne napisy przy wypracowaniach)
   var scoreSet = {};     // slug -> { score, max, at } dla ćwiczeń z zapisanym wynikiem
+  var doneAtSet = {};    // slug -> data ukończenia (także ćwiczeń bez wyniku) — do sortowania w „Zrobione”
 
   var grid = document.getElementById('egGrid');
   var state = document.getElementById('egState');
@@ -3368,7 +3372,7 @@ mNsAAAAAAAAAAA==">
     // zapamiętaj dane lektora (raz — przy pierwszym wejściu)
     if(!svBackup){
       svBackup = {
-        completedSet: completedSet, scoreSet: scoreSet,
+        completedSet: completedSet, scoreSet: scoreSet, doneAtSet: doneAtSet,
         homeworkSet: homeworkSet, homeworkDone: homeworkDone, wrSet: wrSet
       };
     }
@@ -3394,14 +3398,15 @@ mNsAAAAAAAAAAA==">
         svProgress[row.game_slug] = { done: !!row.done, note: (row.note||'') };
       });
       // ukończenia + wyniki UCZNIA — podmieniamy globalne zestawy
-      var cs = {}, ss = {};
+      var cs = {}, ss = {}, ds = {};
       (res[1] && res[1].data ? res[1].data : []).forEach(function(c){
         cs[c.game_slug] = c.source || 'self';
+        if(c.completed_at) ds[c.game_slug] = c.completed_at;
         if(c.score != null && c.score_max != null && c.score_max > 0){
           ss[c.game_slug] = { score:c.score, max:c.score_max, at:c.completed_at || null };
         }
       });
-      completedSet = cs; scoreSet = ss;
+      completedSet = cs; scoreSet = ss; doneAtSet = ds;
       // praca domowa UCZNIA
       var hs = {}, hd = {};
       (res[2] && res[2].data ? res[2].data : []).forEach(function(h){
@@ -3438,6 +3443,7 @@ mNsAAAAAAAAAAA==">
     if(svBackup){
       completedSet = svBackup.completedSet;
       scoreSet = svBackup.scoreSet;
+      doneAtSet = svBackup.doneAtSet || {};
       homeworkSet = svBackup.homeworkSet;
       homeworkDone = svBackup.homeworkDone;
       wrSet = svBackup.wrSet || {};
@@ -3779,7 +3785,21 @@ mNsAAAAAAAAAAA==">
       '</div></article>';
   }
 
+  // W widoku „Zrobione” pokazujemy w liście sortowania dodatkowe opcje (ostatnio zrobione,
+  // najsłabszy / najlepszy wynik). Poza tym widokiem ich nie ma, a wybrana wraca do domyślnej.
+  function syncDoneSortOptions(){
+    var sel = document.getElementById('egSort');
+    if(!sel) return;
+    var inDone = (curStatus === 'zrobione');
+    [].forEach.call(sel.querySelectorAll('.eg-sort-done'), function(o){ o.hidden = !inDone; o.disabled = !inDone; });
+    if(!inDone && String(curSort).indexOf('done_') === 0){
+      curSort = 'default'; sel.value = 'default';
+      sel.style.color = '#a9a3b8';
+    }
+  }
+
   function render(){
+    syncDoneSortOptions();
     var q = norm(curSearch);
     var list = allGames.filter(function(g){
       // ćwiczenia maturalne są na /matura; w katalogu tylko jako zadana praca domowa
@@ -3844,6 +3864,20 @@ mNsAAAAAAAAAAA==">
         }
         if(curSort === 'newest'){
           return ((b.published_at||b.created_at)||'').localeCompare((a.published_at||a.created_at)||'');
+        }
+        // sortowanie w widoku „Zrobione”
+        if(curSort === 'done_recent'){
+          return String(doneAtSet[b.slug] || '').localeCompare(String(doneAtSet[a.slug] || ''));
+        }
+        if(curSort === 'done_weak' || curSort === 'done_strong'){
+          // ćwiczenia bez wyniku (np. speaking) zawsze na końcu
+          var sa = scoreSet[a.slug], sb = scoreSet[b.slug];
+          var pa = sa ? sa.score / sa.max : null, pb = sb ? sb.score / sb.max : null;
+          if(pa === null && pb === null) return String(doneAtSet[b.slug] || '').localeCompare(String(doneAtSet[a.slug] || ''));
+          if(pa === null) return 1;
+          if(pb === null) return -1;
+          if(pa !== pb) return curSort === 'done_weak' ? pa - pb : pb - pa;
+          return String(doneAtSet[b.slug] || '').localeCompare(String(doneAtSet[a.slug] || ''));
         }
         return 0;
       });
@@ -5050,19 +5084,21 @@ mNsAAAAAAAAAAA==">
       _sb.from('game_completions').select('game_slug, source, score, score_max, completed_at').eq('user_id', session.user.id)
         .then(function(r){
           if(r.error || !r.data) return;
-          var csTmp = {}, ssTmp = {};
+          var csTmp = {}, ssTmp = {}, dsTmp = {};
           r.data.forEach(function(c){
             csTmp[c.game_slug] = c.source || 'self';
+            if(c.completed_at) dsTmp[c.game_slug] = c.completed_at;
             if(c.score != null && c.score_max != null && c.score_max > 0){
               ssTmp[c.game_slug] = { score: c.score, max: c.score_max, at: c.completed_at || null };
             }
           });
           if(typeof svViewing !== 'undefined' && svViewing){
-            if(svBackup){ svBackup.completedSet = csTmp; svBackup.scoreSet = ssTmp; }
+            if(svBackup){ svBackup.completedSet = csTmp; svBackup.scoreSet = ssTmp; svBackup.doneAtSet = dsTmp; }
             return;
           }
           completedSet = csTmp;
           scoreSet = ssTmp;
+          doneAtSet = dsTmp;
           render();
         });
     });
@@ -5189,6 +5225,9 @@ mNsAAAAAAAAAAA==">
     'Typ zadań': 'Exercise type',
     'Sortuj według…': 'Sort by…',
     'Od najnowszych': 'Newest first',
+    'Ostatnio zrobione': 'Recently completed',
+    'Najsłabszy wynik': 'Lowest score first',
+    'Najlepszy wynik': 'Highest score first',
     'Widok:': 'View:',
     // przyciski
     'Wyczyść': 'Clear',
