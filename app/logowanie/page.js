@@ -118,12 +118,25 @@ export default function Logowanie({ searchParams }) {
         });
       }
     }
+    // Zapas: gdy CDN nie odpowie (awaria, blokada w sieci, wolny internet), po 4 s
+    // tworzymy klienta z biblioteki wbudowanej w stronę — logowanie działa dalej.
+    let zapasUzyty = false;
+    function zapas() {
+      if (sbRef.current || zapasUzyty) return;
+      zapasUzyty = true;
+      import('@supabase/supabase-js').then(function (mod) {
+        if (!window.supabase) window.supabase = { createClient: mod.createClient };
+        init();
+      }).catch(function () {});
+    }
     if (window.supabase) { init(); }
     else {
       const s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
       s.onload = init;
+      s.onerror = zapas;
       document.head.appendChild(s);
+      setTimeout(zapas, 4000);
     }
     // obsługa parametrów: ?rejestracja, ?rola=lektor/uczen, ?powrot=oferta
     const qs = window.location.search || '';
@@ -161,9 +174,15 @@ export default function Logowanie({ searchParams }) {
     return params.get('powrot') === 'oferta' ? '/oferta' : REDIRECT_AFTER;
   }
 
+  // Czeka (maks. ok. 10 s), aż klient Supabase będzie gotowy — zamiast od razu pokazywać błąd.
+  async function czekajNaSb() {
+    for (let i = 0; i < 50 && !sbRef.current; i++) await new Promise(function (r) { setTimeout(r, 200); });
+    return sbRef.current;
+  }
+
   async function submit() {
-    const sb = sbRef.current;
-    if (!sb) { setMsg({ text: 'Chwila, ładuję… spróbuj ponownie za sekundę.', type: 'err' }); return; }
+    const sb = await czekajNaSb();
+    if (!sb) { setMsg({ text: 'Nie udało się połączyć. Odśwież stronę i spróbuj jeszcze raz.', type: 'err' }); return; }
     const email = (emailRef.current.value || '').trim();
     const password = passRef.current.value || '';
     if (!email || !password) { setMsg({ text: 'Podaj e-mail i hasło.', type: 'err' }); return; }
@@ -228,7 +247,7 @@ export default function Logowanie({ searchParams }) {
 
   // ponowne wysłanie linku potwierdzającego (po rejestracji albo przy próbie logowania na niepotwierdzone konto)
   async function resend(addr) {
-    const sb = sbRef.current;
+    const sb = await czekajNaSb();
     if (!sb || !addr) return;
     setResendState('busy');
     try {
@@ -243,7 +262,6 @@ export default function Logowanie({ searchParams }) {
   }
 
   async function google() {
-    const sb = sbRef.current;
     if (inApp) {
       // w przeglądarce aplikacji Google i tak zablokuje logowanie — zamiast tego pokaż podpowiedź pod przyciskiem
       setInAppHelp(true);
@@ -251,7 +269,8 @@ export default function Logowanie({ searchParams }) {
       setTimeout(() => { try { document.getElementById('egInApp').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {} }, 50);
       return;
     }
-    if (!sb) return;
+    const sb = await czekajNaSb();
+    if (!sb) { setMsg({ text: 'Nie udało się połączyć. Odśwież stronę i spróbuj jeszcze raz.', type: 'err' }); return; }
     setMsg({ text: '', type: '' });
     try {
       // Google musi wrócić na /logowanie (tu jest klient Supabase, który przechwyci token z URL
@@ -268,8 +287,8 @@ export default function Logowanie({ searchParams }) {
 
   async function forgot(e) {
     e.preventDefault();
-    const sb = sbRef.current;
-    if (!sb) return;
+    const sb = await czekajNaSb();
+    if (!sb) { setMsg({ text: 'Nie udało się połączyć. Odśwież stronę i spróbuj jeszcze raz.', type: 'err' }); return; }
     const email = (emailRef.current.value || '').trim();
     if (!email) { setMsg({ text: 'Wpisz najpierw swój adres e-mail powyżej, a wyślemy link do zmiany hasła.', type: 'err' }); emailRef.current.focus(); return; }
     const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/konto?reset=1' });
