@@ -72,7 +72,7 @@ export default function PanelLektora() {
     else if(window.supabase){ runPanel(); }
     else {
       var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      sc.src = '/js/supabase.js';
       sc.onload = runPanel;
       document.head.appendChild(sc);
     }
