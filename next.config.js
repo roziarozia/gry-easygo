@@ -7,6 +7,9 @@ const nextConfig = {
   // Zgoda na cookies działa bez zmian: bez niej PostHog nadal nic nie wysyła.
   async rewrites() {
     return [
+      // Biblioteka Supabase (logowanie, konto, ćwiczenia) przez naszą domenę, w stałej wersji.
+      // Gdy przeglądarka albo rozszerzenie blokuje cdn.jsdelivr.net, strona i tak działa.
+      { source: '/js/supabase.js', destination: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js' },
       { source: '/ingest/static/:path*', destination: 'https://eu-assets.i.posthog.com/static/:path*' },
       { source: '/ingest/:path*', destination: 'https://eu.i.posthog.com/:path*' },
     ];
