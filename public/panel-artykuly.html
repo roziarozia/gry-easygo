@@ -258,7 +258,96 @@
   function clearMsg(el){ el.innerHTML=''; }
 
   // ===== AUTH =====
-  function onLoggedIn(user){
+
+  // ===== LOGOWANIE DWUETAPOWE (kod z aplikacji, np. Google Authenticator) =====
+  // Po włączeniu baza (is_admin) przyjmuje polecenia administratorki tylko z sesji potwierdzonej kodem.
+  function mfaEl(html){
+    var old=document.getElementById('mfaBox'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='mfaBox';
+    d.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(42,39,48,.55);display:flex;align-items:center;justify-content:center;padding:16px;');
+    d.innerHTML='<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;padding:26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:Nunito,sans-serif;color:#2a2730;">'+html+'</div>';
+    document.body.appendChild(d); return d;
+  }
+  function mfaClose(){ var b=document.getElementById('mfaBox'); if(b) b.remove(); }
+  var MFA_BTN='background:#ca4490;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:Quicksand,sans-serif;font-weight:700;font-size:15px;cursor:pointer;';
+  var MFA_IN='width:100%;box-sizing:border-box;border:1.5px solid #e7e3ee;border-radius:10px;padding:11px 12px;font-size:20px;letter-spacing:6px;text-align:center;font-family:monospace;margin:12px 0;';
+  function mfaCodeVal(){ return (document.getElementById('mfaCode').value||'').replace(/\D/g,''); }
+  function mfaVerifyScreen(done){
+    mfaEl('<h2 style="font-family:Quicksand,sans-serif;margin:0 0 6px;font-size:19px;">Kod z aplikacji</h2>'
+      +'<p style="margin:0;font-size:14px;color:#6a6475;">Otwórz Google Authenticator i wpisz 6-cyfrowy kod dla EasyWonders.</p>'
+      +'<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="'+MFA_IN+'">'
+      +'<div style="display:flex;gap:10px;align-items:center;"><button id="mfaOk" style="'+MFA_BTN+'">Potwierdź</button><a href="#" id="mfaOut" style="color:#6a6475;font-size:13px;">Wyloguj</a></div>'
+      +'<div id="mfaMsg" style="font-size:13px;margin-top:10px;color:#d14b6a;"></div>');
+    var inp=document.getElementById('mfaCode'); inp.focus();
+    inp.addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('mfaOk').click(); });
+    document.getElementById('mfaOut').addEventListener('click', function(e){ e.preventDefault(); mfaClose(); sb.auth.signOut().then(function(){ onLoggedOut(); }); });
+    document.getElementById('mfaOk').addEventListener('click', function(){
+      var code=mfaCodeVal(); if(code.length!==6){ document.getElementById('mfaMsg').textContent='Wpisz 6 cyfr.'; return; }
+      this.disabled=true; var btn=this;
+      sb.auth.mfa.listFactors().then(function(r){
+        var f=((r.data&&r.data.totp)||[]).filter(function(x){ return x.status==='verified'; })[0];
+        if(!f) throw new Error('Nie znaleziono aplikacji z kodami.');
+        return sb.auth.mfa.challengeAndVerify({ factorId:f.id, code:code });
+      }).then(function(r){
+        if(r && r.error) throw r.error;
+        mfaClose(); done(true);
+      }).catch(function(e){ btn.disabled=false; document.getElementById('mfaMsg').textContent='Kod się nie zgadza albo wygasł. Spróbuj z nowym kodem.'; });
+    });
+  }
+  function mfaEnrollScreen(){
+    sb.auth.mfa.listFactors().then(function(r){
+      var stale=((r.data&&r.data.all)||[]).filter(function(x){ return x.status!=='verified'; });
+      return Promise.all(stale.map(function(x){ return sb.auth.mfa.unenroll({ factorId:x.id }); }));
+    }).then(function(){
+      return sb.auth.mfa.enroll({ factorType:'totp', friendlyName:'EasyWonders ' + new Date().toISOString().slice(0,10), issuer:'EasyWonders' });
+    }).then(function(r){
+      if(r.error) throw r.error;
+      var t=r.data.totp, fid=r.data.id, qr=t.qr_code||'';
+      if(qr.indexOf('data:')!==0) qr='data:image/svg+xml;utf-8,'+encodeURIComponent(qr);
+      mfaEl('<h2 style="font-family:Quicksand,sans-serif;margin:0 0 6px;font-size:19px;">Włącz logowanie dwuetapowe</h2>'
+        +'<ol style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55;color:#2a2730;"><li>Otwórz Google Authenticator i dodaj kod: „Zeskanuj kod QR”.</li><li>Zeskanuj ten kod:</li></ol>'
+        +'<div style="text-align:center;margin:10px 0;"><img src="'+qr+'" alt="Kod QR" style="width:190px;height:190px;"></div>'
+        +'<p style="font-size:12.5px;color:#6a6475;margin:0;">Nie możesz zeskanować? Wpisz w aplikacji ręcznie klucz: <b style="font-family:monospace;word-break:break-all;">'+(t.secret||'')+'</b></p>'
+        +'<p style="font-size:14px;margin:12px 0 0;">3. Wpisz 6-cyfrowy kod, który pokazała aplikacja:</p>'
+        +'<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="'+MFA_IN+'">'
+        +'<div style="display:flex;gap:10px;align-items:center;"><button id="mfaOk" style="'+MFA_BTN+'">Włącz</button><a href="#" id="mfaCancel" style="color:#6a6475;font-size:13px;">Nie teraz</a></div>'
+        +'<div id="mfaMsg" style="font-size:13px;margin-top:10px;color:#d14b6a;"></div>');
+      document.getElementById('mfaCancel').addEventListener('click', function(e){ e.preventDefault(); sb.auth.mfa.unenroll({ factorId:fid }).finally(mfaClose); });
+      document.getElementById('mfaCode').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('mfaOk').click(); });
+      document.getElementById('mfaOk').addEventListener('click', function(){
+        var code=mfaCodeVal(); if(code.length!==6){ document.getElementById('mfaMsg').textContent='Wpisz 6 cyfr.'; return; }
+        var btn=this; btn.disabled=true;
+        sb.auth.mfa.challengeAndVerify({ factorId:fid, code:code }).then(function(v){
+          if(v.error) throw v.error;
+          mfaEl('<h2 style="font-family:Quicksand,sans-serif;margin:0 0 8px;font-size:19px;">Gotowe</h2>'
+            +'<p style="font-size:14px;line-height:1.55;margin:0 0 14px;">Logowanie dwuetapowe jest włączone. Od teraz panel po zalogowaniu poprosi o kod z aplikacji. Bez kodu baza nie przyjmie żadnej zmiany administratorki, nawet gdyby ktoś znał Twoje hasło.</p>'
+            +'<button id="mfaDone" style="'+MFA_BTN+'">OK</button>');
+          document.getElementById('mfaDone').addEventListener('click', function(){ mfaClose(); var b=document.getElementById('mfaBanner'); if(b) b.remove(); });
+        }).catch(function(){ btn.disabled=false; document.getElementById('mfaMsg').textContent='Kod się nie zgadza. Sprawdź, czy w telefonie jest dobra godzina, i spróbuj z nowym kodem.'; });
+      });
+    }).catch(function(e){ alert('Nie udało się rozpocząć: '+(e && e.message || e)); });
+  }
+  function mfaBanner(containerId){
+    if(document.getElementById('mfaBanner')) return;
+    var c=document.getElementById(containerId); if(!c) return;
+    var b=document.createElement('div'); b.id='mfaBanner';
+    b.setAttribute('style','background:#fff7e8;border:1.5px solid #f0d9a0;border-radius:12px;padding:12px 14px;margin:0 0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;');
+    b.innerHTML='<span style="flex:1;min-width:220px;"><b>Zabezpiecz panel kodem z telefonu.</b> Włącz logowanie dwuetapowe (Google Authenticator), żeby nikt bez Twojego telefonu nie mógł niczego zmienić.</span><button style="'+MFA_BTN+'font-size:14px;padding:8px 14px;">Włącz</button>';
+    b.querySelector('button').addEventListener('click', mfaEnrollScreen);
+    c.insertBefore(b, c.firstChild);
+  }
+  // wywołaj po zalogowaniu: done(true) gdy sesja potwierdzona kodem, done(false) gdy kod nie jest jeszcze włączony
+  function mfaGate(done){
+    sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function(r){
+      var d=(r && r.data) || {};
+      if(d.currentLevel==='aal2') return done(true);
+      if(d.nextLevel==='aal2') return mfaVerifyScreen(done);
+      done(false);
+    }).catch(function(){ done(false); });
+  }
+
+  function onLoggedIn(user){ mfaGate(function(ok){ onLoggedInReal(user); if(!ok) mfaBanner('panel'); }); }
+  function onLoggedInReal(user){
     $('loginBox').classList.add('hidden');
     $('panel').classList.remove('hidden');
     $('userInfo').classList.remove('hidden');
