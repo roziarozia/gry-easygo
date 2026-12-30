@@ -127,8 +127,9 @@
   .cat-chip.active{ background:var(--magenta); border-color:var(--magenta); color:#fff; }
 
   /* ===================== SIATKA artykułów ===================== */
-  .list{ max-width:860px; margin:0 auto; padding:26px 24px 70px; }
-  .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:28px; }
+  .list{ max-width:1148px; margin:0 auto; padding:26px 24px 70px; }
+  .grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:30px 26px; }
+  @media(max-width:900px){ .grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; } }
   @media(max-width:620px){ .grid{ grid-template-columns:1fr; gap:24px; } }
   .post{ display:block; text-decoration:none; color:inherit; cursor:pointer; }
   .post-cover{ width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:10px; background:var(--soft); display:block; margin-bottom:13px; transition:transform .25s; }
@@ -136,7 +137,7 @@
   .post:hover .post-cover, .post:hover .post-cover-ph{ transform:translateY(-3px); }
   .post-badges{ margin-bottom:7px; }
   .badge-cat{ font-family:'Outfit',sans-serif; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--magenta); }
-  .post h2{ font-family:'Outfit',sans-serif; font-weight:600; font-size:20px; line-height:1.25; margin:0 0 6px; color:var(--ink); text-wrap:balance; }
+  .post h2{ font-family:'Outfit',sans-serif; font-weight:600; font-size:19px; line-height:1.25; margin:0 0 6px; color:var(--ink); text-wrap:balance; }
   .post p{ font-size:14px; color:var(--muted); margin:0 0 8px; line-height:1.55; }
   .post-more{ font-family:'Outfit',sans-serif; font-weight:600; font-size:13px; color:var(--magenta); display:inline-flex; align-items:center; gap:5px; }
 
