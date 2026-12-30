@@ -158,6 +158,10 @@
   .post p{ font-size:14px; color:var(--muted); margin:0 0 8px; line-height:1.55; }
   .post-more{ font-family:'Outfit',sans-serif; font-weight:600; font-size:13px; color:var(--magenta); display:inline-flex; align-items:center; gap:5px; }
 
+  .search-more{ text-align:center; margin:30px 0 0; }
+  .search-more[hidden]{ display:none; }
+  .search-more button{ font-family:'Outfit',sans-serif; font-weight:600; font-size:14.5px; color:var(--magenta); background:transparent; border:2px solid var(--line); border-radius:999px; padding:10px 20px; cursor:pointer; transition:border-color .18s; }
+  .search-more button:hover{ border-color:var(--magenta); }
   .empty{ text-align:center; color:var(--muted); padding:50px 20px; font-size:15.5px; }
   .loading{ text-align:center; color:var(--muted); padding:50px 20px; font-size:15px; }
 
@@ -648,6 +652,7 @@ AAAAAA==") no-repeat center/contain; }
     </section>
     <h2 class="sec-h all-h" id="allH" hidden>Wszystkie artykuły</h2>
     <div id="grid" class="grid"></div>
+    <div class="search-more" id="searchMore" hidden></div>
     <div id="listMsg" class="loading">Ładuję artykuły…</div>
     <nav class="pager" id="pager" aria-label="Strony artykułów"></nav>
   </div>
@@ -873,6 +878,8 @@ AAAAAA==") no-repeat center/contain; }
     });
   }
 
+  var showAllHits = false;
+  function searchWords(){ return norm(curSearch).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean); }
   function renderGrid(){
     var items = ALL.filter(function(a){
       if(curCat!=='all' && a.category!==curCat) return false;
@@ -881,11 +888,38 @@ AAAAAA==") no-repeat center/contain; }
         // więc „asking directions” znajdzie „asking for directions”, a kolejność słów nie ma znaczenia.
         var hay = ' '+[norm(a.title), norm(a.excerpt), norm(a.keywords), norm((a.slug||'').replace(/-/g,' '))].join(' ')
           .replace(/[^a-z0-9]+/g,' ')+' ';
-        var words = norm(curSearch).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+        var words = searchWords();
         for(var wi=0; wi<words.length; wi++){ if(hay.indexOf(words[wi])===-1) return false; }
       }
       return true;
     });
+    // Wyszukiwanie: najpierw artykuły, które mają wpisane słowa w TYTULE (np. „wish” → „I wish i if only”).
+    // Artykuły, w których słowo jest tylko w opisie albo słowach kluczowych, chowamy pod przyciskiem „Pokaż też…”.
+    var moreBox = document.getElementById('searchMore'), hiddenN = 0;
+    if(curSearch && items.length){
+      var ws = searchWords();
+      var inTitle = function(a){
+        var t = ' '+(norm(a.title)+' '+norm((a.slug||'').replace(/-/g,' '))).replace(/[^a-z0-9]+/g,' ')+' ';
+        for(var i=0;i<ws.length;i++){ if(t.indexOf(ws[i])===-1) return false; }
+        return true;
+      };
+      var score = function(a){
+        var t = ' '+norm(a.title).replace(/[^a-z0-9]+/g,' ')+' ', sc = 0;
+        ws.forEach(function(w){ if(t.indexOf(' '+w)!==-1) sc += 10; else if(t.indexOf(w)!==-1) sc += 6; });
+        return sc;
+      };
+      var strong = items.filter(inTitle);
+      if(strong.length && !showAllHits){ hiddenN = items.length - strong.length; items = strong; }
+      items = items.map(function(a,i){ return {a:a, s:(inTitle(a)?100:0)+score(a), i:i}; })
+        .sort(function(x,y){ return (y.s-x.s) || (x.i-y.i); }).map(function(x){ return x.a; });
+    }
+    if(moreBox){
+      if(hiddenN > 0){
+        moreBox.innerHTML = '<button type="button" id="searchMoreBtn">Pokaż też inne artykuły, w których pojawia się „'+esc(curSearch)+'” ('+hiddenN+')</button>';
+        moreBox.hidden = false;
+        document.getElementById('searchMoreBtn').addEventListener('click', function(){ showAllHits = true; renderGrid(); });
+      } else { moreBox.innerHTML = ''; moreBox.hidden = true; }
+    }
     if(newestOn()){
       var nw = {}; newestList().forEach(function(a){ nw[a.slug] = 1; });
       items = items.filter(function(a){ return !nw[a.slug]; });
@@ -1299,7 +1333,7 @@ AAAAAA==") no-repeat center/contain; }
   var sT;
   searchInput.addEventListener('input', function(){
     clearTimeout(sT);
-    sT = setTimeout(function(){ curSearch = searchInput.value.trim(); curPage = 1; renderGrid(); }, 200);
+    sT = setTimeout(function(){ curSearch = searchInput.value.trim(); curPage = 1; showAllHits = false; renderGrid(); }, 200);
   });
 
   sb.from('articles')
