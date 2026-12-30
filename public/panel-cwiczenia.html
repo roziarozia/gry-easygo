@@ -63,6 +63,47 @@
   .fnd-problem{ background:#fdeaee; color:var(--red); }
   .sub-log{ font-size:13px; border-top:1px solid var(--line); padding:8px 2px; display:flex; gap:12px; flex-wrap:wrap; }
   .sub-log .when{ color:var(--muted); min-width:120px; }
+  .maintabs{ flex-wrap:wrap; }
+  .acc-hit{ display:flex; gap:10px; align-items:center; padding:9px 12px; border:1px solid var(--line); border-radius:10px; margin-bottom:6px; cursor:pointer; flex-wrap:wrap; }
+  .acc-hit:hover{ border-color:var(--lavender); background:var(--soft); }
+  .acc-hit .fnd-email{ flex:1; min-width:200px; font-weight:700; font-size:14px; }
+  .acc-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:12px; }
+  .acc-box{ border:1px solid var(--line); border-radius:12px; padding:13px 15px; }
+  .acc-box h4{ font-family:'Quicksand',sans-serif; margin:0 0 8px; font-size:15px; color:var(--magenta); }
+  .kv{ display:flex; gap:10px; font-size:13.5px; padding:3px 0; border-bottom:1px dashed #efeaf5; }
+  .kv:last-child{ border-bottom:none; }
+  .kv .k{ color:var(--muted); min-width:150px; }
+  .kv .v{ font-weight:600; word-break:break-word; }
+  .acc-actions{ display:flex; flex-direction:column; gap:10px; }
+  .acc-act{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .acc-act .t{ font-weight:700; font-size:14px; }
+  .acc-act .d{ font-size:12.5px; color:var(--muted); margin:2px 0 8px; }
+  .acc-act .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .acc-act input{ border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13.5px; font-family:'Nunito',sans-serif; min-width:220px; }
+  .ok-yes{ color:var(--green); } .ok-no{ color:var(--red); }
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .stat{ border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:#fff; }
+  .stat .n{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:26px; color:var(--magenta); line-height:1.1; }
+  .stat .l{ font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .bars{ display:flex; align-items:flex-end; gap:6px; height:120px; margin-top:10px; padding:0 2px; }
+  .bars .b{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; height:100%; }
+  .bars .b i{ display:block; width:100%; background:var(--magenta); border-radius:5px 5px 0 0; min-height:2px; }
+  .bars .b span{ font-size:10.5px; color:var(--muted); }
+  .bars .b em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink); }
+  .tbl{ width:100%; border-collapse:collapse; font-size:13px; }
+  .tbl th{ text-align:left; color:var(--muted); font-weight:700; font-size:12px; padding:6px 8px; border-bottom:1px solid var(--line); }
+  .tbl td{ padding:7px 8px; border-bottom:1px solid #f1edf6; vertical-align:top; }
+  .job{ display:flex; gap:12px; align-items:flex-start; padding:11px 13px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; flex-wrap:wrap; }
+  .job .jt{ flex:1; min-width:240px; }
+  .job .jt b{ font-size:14px; } .job .jt div{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .switch{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer; }
+  .switch input{ width:18px; height:18px; accent-color:var(--magenta); cursor:pointer; }
+  .guide h3{ font-family:'Quicksand',sans-serif; color:var(--magenta); margin:18px 0 6px; font-size:17px; }
+  .guide h3:first-child{ margin-top:0; }
+  .guide p, .guide li{ font-size:14px; line-height:1.6; }
+  .guide ul, .guide ol{ padding-left:20px; margin:6px 0; }
+  .guide .svc{ border:1px solid var(--line); border-radius:10px; padding:10px 13px; margin-bottom:8px; }
+  .guide .svc b{ font-size:14.5px; } .guide .svc div{ font-size:13px; color:var(--muted); margin-top:2px; }
   .backbar{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
   .backbar .btn-back{ background:var(--soft); color:var(--ink); border:none; border-radius:10px; padding:9px 16px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
   .backbar .btn-back:hover{ background:#e8e1f2; }
@@ -170,8 +211,12 @@
     <!-- ZAKŁADKI -->
     <div class="maintabs" id="mainTabs">
       <button class="maintab active" data-tab="exercises">Ćwiczenia</button>
-      <button class="maintab" data-tab="founders">Dostępy founderów</button>
+      <button class="maintab" data-tab="accounts">Konta</button>
       <button class="maintab" data-tab="subs">Subskrypcje</button>
+      <button class="maintab" data-tab="founders">Dostępy founderów</button>
+      <button class="maintab" data-tab="mails">Maile</button>
+      <button class="maintab" data-tab="stats">Statystyki</button>
+      <button class="maintab" data-tab="guide">Instrukcja</button>
     </div>
 
     <!-- WIDOK ĆWICZEŃ -->
@@ -584,6 +629,54 @@
       </div>
     </div>
 
+    <!-- WIDOK KONT -->
+    <div id="accountsTab" class="hidden">
+      <div class="panel">
+        <h3 style="margin:0 0 4px;">Konta użytkowników</h3>
+        <div class="hint-i">Wpisz e-mail albo imię (wystarczy fragment). Puste pole pokaże 30 najnowszych kont. Kliknij konto, żeby zobaczyć szczegóły i co możesz z nim zrobić.</div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <input type="text" id="accQ" placeholder="np. kowalska@ albo Ania" style="flex:1; min-width:220px; border:1px solid var(--line); border-radius:9px; padding:9px 12px; font-size:14px; font-family:'Nunito',sans-serif;">
+          <button class="btn" id="accSearchBtn">Szukaj</button>
+        </div>
+        <div id="accHits" style="margin-top:12px;"></div>
+      </div>
+      <div class="panel hidden" id="accDetail" style="margin-top:20px;"></div>
+    </div>
+
+    <!-- WIDOK MAILI -->
+    <div id="mailsTab" class="hidden">
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <h3 style="margin:0;">Maile automatyczne</h3>
+          <button class="btn btn-soft btn-sm" id="refreshMailsBtn">Odśwież</button>
+        </div>
+        <div class="hint-i">To zadania, które baza uruchamia sama o stałych porach. Maile wychodzą tylko między 8:00 a 17:00, poza pomocą przy logowaniu. Maile zachęcające możesz tu wstrzymać i włączyć z powrotem. Systemowych (płatności, kończenie dostępów, kontrola wysyłki) nie da się wyłączyć z panelu, bo bez nich przestałyby działać subskrypcje i dostępy.</div>
+        <div id="jobsList" style="margin-top:12px;"></div>
+      </div>
+      <div class="panel" style="margin-top:20px;">
+        <h3 style="margin:0 0 4px;">Ostatnie wysłane maile</h3>
+        <div class="hint-i">60 ostatnich maili automatycznych. Pełną historię każdego maila (czy doszedł, czy ktoś go otworzył) zobaczysz w Resend: <a href="https://resend.com/emails" target="_blank" rel="noopener">resend.com/emails</a>.</div>
+        <div id="mailsRecent" style="margin-top:10px; overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- WIDOK STATYSTYK -->
+    <div id="statsTab" class="hidden">
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <h3 style="margin:0;">Statystyki platformy</h3>
+          <button class="btn btn-soft btn-sm" id="refreshStatsBtn">Odśwież</button>
+        </div>
+        <div class="hint-i">Dane z bazy, na żywo. Ruch na stronie (wejścia, skąd przychodzą ludzie) jest w PostHogu: <a href="https://eu.posthog.com/project/281082" target="_blank" rel="noopener">eu.posthog.com</a>.</div>
+        <div id="statsBody" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- WIDOK INSTRUKCJI -->
+    <div id="guideTab" class="hidden">
+      <div class="panel guide" id="guideBody"></div>
+    </div>
+
     <!-- WIDOK SUBSKRYPCJI -->
     <div id="subsTab" class="hidden">
       <div class="panel">
@@ -643,8 +736,16 @@
       $('exercisesTab').classList.toggle('hidden', tab!=='exercises');
       $('foundersTab').classList.toggle('hidden', tab!=='founders');
       $('subsTab').classList.toggle('hidden', tab!=='subs');
+      $('accountsTab').classList.toggle('hidden', tab!=='accounts');
+      $('mailsTab').classList.toggle('hidden', tab!=='mails');
+      $('statsTab').classList.toggle('hidden', tab!=='stats');
+      $('guideTab').classList.toggle('hidden', tab!=='guide');
       if(tab==='founders') loadFounders();
       if(tab==='subs') loadSubs();
+      if(tab==='accounts' && !$('accHits').innerHTML) searchAccounts();
+      if(tab==='mails') loadMails();
+      if(tab==='stats') loadStats();
+      if(tab==='guide') renderGuide();
     });
   });
 
@@ -699,9 +800,9 @@
   }
   $('refreshFndBtn').addEventListener('click', loadFounders);
   // ===== SUBSKRYPCJE =====
-  var SUBS=[];
+  var SUBS=[], TPRICES=[];
   var SUB_STATUS={ trialing:['okres próbny','fnd-invited'], active:['aktywna','fnd-active'], past_due:['problem z płatnością','fnd-problem'], unpaid:['wstrzymana — brak płatności','fnd-problem'], incomplete:['niedokończona','fnd-gone'], canceled:['zamknięta','fnd-gone'], incomplete_expired:['zamknięta','fnd-gone'], paused:['wstrzymana','fnd-gone'] };
-  var ACT_LABEL={ cancel_period_end:'Anulowanie na koniec okresu', cancel_now:'Anulowanie od razu', resume:'Cofnięcie anulowania' };
+  var ACT_LABEL={ cancel_period_end:'Anulowanie na koniec okresu', cancel_now:'Anulowanie od razu', resume:'Cofnięcie anulowania', change_price:'Zmiana pakietu', delete_account:'Usunięcie konta' };
   function d(x){ if(!x) return '—'; return new Date(x).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}); }
   function callSubs(body){ return sb.functions.invoke('admin-subscriptions', { body: body }).then(function(res){
     if(res.error){
@@ -715,7 +816,7 @@
   function loadSubs(){
     $('subsList').innerHTML='<div class="muted" style="padding:10px;">Pobieram dane ze Stripe…</div>';
     callSubs({ action:'list' }).then(function(data){
-      SUBS=data.rows||[]; renderSubs(); renderSubsLog(data.log||[]);
+      SUBS=data.rows||[]; TPRICES=data.teacher_prices||[]; renderSubs(); renderSubsLog(data.log||[]);
     }).catch(function(e){ $('subsList').innerHTML='<div class="msg msg-err">Błąd: '+esc(e.message)+'</div>'; });
   }
   function renderSubsLog(log){
@@ -747,6 +848,10 @@
       if(r.cancel_at) acts='<button class="btn btn-ghost btn-sm sub-act" data-a="resume" data-email="'+esc(r.email)+'">Cofnij anulowanie</button>';
       else acts='<button class="btn btn-ghost btn-sm sub-act" data-a="cancel_period_end" data-email="'+esc(r.email)+'">Anuluj na koniec okresu</button>'
         +'<button class="btn btn-danger btn-sm sub-act" data-a="cancel_now" data-email="'+esc(r.email)+'">Anuluj od razu</button>';
+      if(r.plan_type==='teacher'){
+        var opts=TPRICES.filter(function(p){ return p.cycle===r.cycle; }).map(function(p){ return '<option value="'+esc(p.price_id)+'"'+(p.price_id===r.price_id?' selected':'')+'>'+p.seats+' miejsc'+(p.price_id===r.price_id?' (obecny)':'')+'</option>'; }).join('');
+        acts+='<span style="display:inline-flex; gap:6px; align-items:center;"><select class="sub-price" data-email="'+esc(r.email)+'" style="border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:13px;">'+opts+'</select><button class="btn btn-ghost btn-sm sub-act" data-a="change_price" data-email="'+esc(r.email)+'">Zmień pakiet</button></span>';
+      }
     }
     return '<div class="sub-row"><div class="sub-top"><span class="fnd-email">'+esc(r.email)+(r.name?'<span class="sub-name">'+esc(r.name)+'</span>':'')+'</span><div class="fnd-meta">'+badges+'</div></div>'
       +'<div class="sub-lines">'+lines.join('<br>')+'</div>'+warn+(acts?'<div class="sub-actions">'+acts+'</div>':'')+'</div>';
@@ -768,19 +873,302 @@
     var a=b.getAttribute('data-a'), email=b.getAttribute('data-email');
     var r=SUBS.filter(function(x){ return x.email===email; })[0]||{};
     var extra=(r.role==='teacher' && r.students>0) ? '\n\nUwaga: to lektor z '+r.students+' uczniami. Oni też stracą dostęp, kiedy subskrypcja się skończy.' : '';
-    var q;
-    if(a==='cancel_period_end') q='Anulować subskrypcję '+email+' na koniec okresu?\n\nNie będzie kolejnej płatności. Dostęp zostaje do '+d(r.status==='trialing'&&r.trial_end?r.trial_end:r.period_end)+'. Klient dostanie e-mail z potwierdzeniem. Możesz to potem cofnąć.'+extra;
+    var q, extraBody={};
+    if(a==='change_price'){
+      var sel=$('subsList').querySelector('.sub-price[data-email="'+email.replace(/"/g,'')+'"]');
+      var pid=sel?sel.value:'';
+      if(!pid || pid===r.price_id){ alert('Wybierz z listy inny pakiet niż obecny.'); return; }
+      var np=TPRICES.filter(function(p){ return p.price_id===pid; })[0]||{};
+      if(!confirm('Zmienić pakiet '+email+' na '+np.seats+' miejsc?\n\nStripe przeliczy różnicę proporcjonalnie i doliczy ją (albo odliczy) przy najbliższej płatności. Liczba miejsc w panelu lektora zmieni się sama po chwili.')) return;
+      extraBody={ price_id:pid };
+      q=null;
+    } else if(a==='cancel_period_end') q='Anulować subskrypcję '+email+' na koniec okresu?\n\nNie będzie kolejnej płatności. Dostęp zostaje do '+d(r.status==='trialing'&&r.trial_end?r.trial_end:r.period_end)+'. Klient dostanie e-mail z potwierdzeniem. Możesz to potem cofnąć.'+extra;
     else if(a==='cancel_now') q='Anulować subskrypcję '+email+' OD RAZU?\n\nDostęp skończy się natychmiast, bez zwrotu za bieżący okres (zwrot możesz zrobić osobno w Stripe). Klient dostanie e-mail. Tego nie da się cofnąć — klient musiałby kupić subskrypcję od nowa.'+extra;
     else q='Cofnąć anulowanie dla '+email+'?\n\nSubskrypcja będzie trwać dalej i kolejna płatność zostanie pobrana '+d(r.period_end)+'. Klient dostanie e-mail.';
-    if(!confirm(q)) return;
+    if(q!==null && !confirm(q)) return;
     b.disabled=true; var old=b.textContent; b.textContent='Chwilka…';
-    callSubs({ action:a, email:email }).then(function(res){
+    callSubs(Object.assign({ action:a, email:email }, extraBody)).then(function(res){
       alert('Gotowe: '+(res.result||'zrobione'));
       loadSubs();
     }).catch(function(e){ alert('Błąd: '+e.message); b.disabled=false; b.textContent=old; });
   }
   $('refreshSubsBtn').addEventListener('click', loadSubs);
   $('subsSearch').addEventListener('input', renderSubs);
+
+  // ===== WSPÓLNE =====
+  function fd(x){ if(!x) return '—'; return new Date(x).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+  function fdt(x){ if(!x) return '—'; var t=new Date(x); return t.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+t.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}); }
+  function rpcText(name, args){ return sb.rpc(name, args).then(function(res){
+    if(res.error) throw new Error(res.error.message);
+    var r=res.data;
+    if(typeof r==='string' && r.indexOf('error')===0) throw new Error(r.replace(/^error:\s*/,''));
+    return r;
+  }); }
+  var SRC_LABEL={ own_sub:'własna subskrypcja', comp:'dostęp w ramach współpracy', trial:'okres próbny bez karty', teacher:'przez lektora', none:'brak' };
+  var ROLE_LABEL={ student:'uczeń', teacher:'lektor' };
+
+  // ===== KONTA =====
+  var CUR_ACC=null;
+  function searchAccounts(){
+    var q=($('accQ').value||'').trim();
+    $('accHits').innerHTML='<div class="muted" style="padding:8px;">Szukam…</div>';
+    sb.rpc('admin_find_accounts',{ p_q:q }).then(function(res){
+      if(res.error){ $('accHits').innerHTML='<div class="msg msg-err">Błąd: '+esc(res.error.message)+'</div>'; return; }
+      var rows=res.data||[];
+      if(!rows.length){
+        $('accHits').innerHTML='<div class="muted" style="padding:8px;">Nic nie znaleziono.'+(q.indexOf('@')>0?' <button class="btn btn-soft btn-sm" id="accTryExact">Sprawdź zaproszenia dla '+esc(q)+'</button>':'')+'</div>';
+        if($('accTryExact')) $('accTryExact').addEventListener('click', function(){ openAccount(q); });
+        return;
+      }
+      $('accHits').innerHTML='<div class="fnd-group-title">'+(q?'Wyniki':'Najnowsze konta')+' ('+rows.length+')</div>'+rows.map(function(r){
+        return '<div class="acc-hit" data-email="'+esc(r.email)+'"><span class="fnd-email">'+esc(r.email)+(r.display_name?'<span class="sub-name">'+esc(r.display_name)+'</span>':'')+'</span>'
+          +'<span class="fnd-badge fnd-gone">'+esc(ROLE_LABEL[r.role]||r.role)+'</span>'
+          +'<span class="fnd-info">'+esc(SRC_LABEL[r.access_source]||r.access_source||'')+' · od '+fd(r.created_at)+'</span></div>';
+      }).join('');
+      $('accHits').querySelectorAll('.acc-hit').forEach(function(el){ el.addEventListener('click', function(){ openAccount(el.getAttribute('data-email')); }); });
+    });
+  }
+  $('accSearchBtn').addEventListener('click', searchAccounts);
+  $('accQ').addEventListener('keydown', function(e){ if(e.key==='Enter') searchAccounts(); });
+
+  function kv(k,v){ return '<div class="kv"><span class="k">'+esc(k)+'</span><span class="v">'+v+'</span></div>'; }
+  function openAccount(email){
+    var box=$('accDetail'); box.classList.remove('hidden');
+    box.innerHTML='<div class="muted">Ładuję konto…</div>';
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+    sb.rpc('admin_get_account',{ p_email:email }).then(function(res){
+      if(res.error){ box.innerHTML='<div class="msg msg-err">Błąd: '+esc(res.error.message)+'</div>'; return; }
+      var a=res.data||{};
+      if(a.error){
+        var inv=(a.invites||[]);
+        box.innerHTML='<h3 style="margin:0 0 6px;">'+esc(email)+'</h3><div class="msg msg-err">'+esc(a.error)+'</div>'
+          +(inv.length?'<div style="margin-top:10px;">Ta osoba ma zaproszenie od: '+inv.map(function(i){ return '<b>'+esc(i.teacher)+'</b> ('+fd(i.at)+')'; }).join(', ')+'. Dostęp włączy się, gdy założy konto tym adresem.</div>':'');
+        return;
+      }
+      CUR_ACC=a; renderAccount(a);
+    });
+  }
+  function accessText(a){
+    var s=a.access_source;
+    if(s==='own_sub') return 'własna subskrypcja ('+esc(a.subscription_status||'?')+')'+(a.subscription_cancel_at?' — anulowana, dostęp do '+fd(a.subscription_cancel_at):'');
+    if(s==='comp') return 'współpraca'+(a.comp_expires_at?' do '+fd(a.comp_expires_at):' bez terminu');
+    if(s==='trial') return 'okres próbny do '+fd(a.comp_expires_at);
+    if(s==='teacher') return 'przez lektora '+esc(a.teacher||a.owner||'?');
+    return 'brak';
+  }
+  function renderAccount(a){
+    var conf=!!a.confirmed_at, isT=a.role==='teacher';
+    var html='<div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center;">'
+      +'<h3 style="margin:0;">'+esc(a.email)+'</h3>'
+      +'<span class="fnd-badge '+(a.has_access?'fnd-active':'fnd-gone')+'">'+(a.has_access?'ma pełny dostęp':'bez pełnego dostępu')+'</span></div>';
+    html+='<div class="acc-grid">';
+    html+='<div class="acc-box"><h4>Konto</h4>'
+      +kv('Typ konta', esc(ROLE_LABEL[a.role]||a.role))
+      +kv('Imię', esc(a.display_name||a.student_name||'—'))
+      +(a.team_name?kv('Szkoła / zespół', esc(a.team_name)):'')
+      +kv('Założone', fdt(a.created_at))
+      +kv('Adres potwierdzony', conf?'<span class="ok-yes">tak, '+fd(a.confirmed_at)+'</span>':'<span class="ok-no">nie</span>')
+      +kv('Logowanie przez', a.provider==='google'?'Google':'e-mail i hasło')
+      +kv('Ostatnie logowanie', fdt(a.last_sign_in_at))
+      +kv('Ostatnia aktywność', fd(a.last_active_day))
+      +kv('Źródło rejestracji', esc(a.source?(a.source.utm_source||a.source.ref||'—')+(a.source.utm_campaign?' ('+a.source.utm_campaign+')':''):'—'))
+      +kv('Newsletter', a.newsletter===true?'tak':(a.newsletter===false?'nie':'—'))
+      +'</div>';
+    html+='<div class="acc-box"><h4>Dostęp</h4>'
+      +kv('Skąd dostęp', accessText(a))
+      +(a.has_stripe?kv('Płatności', 'klient w Stripe — szczegóły w zakładce Subskrypcje'):'')
+      +(a.teacher?kv('Lektor', esc(a.teacher)):'')
+      +(a.owner?kv('Konto główne (szkoła)', esc(a.owner)):'')
+      +(a.group?kv('Grupa', esc(a.group)):'')
+      +kv('Zrobione ćwiczenia', esc(String(a.completions||0))+(a.last_completion?' (ostatnie '+fd(a.last_completion)+')':''))
+      +kv('Praca domowa', esc(String(a.homework_done||0))+' zrobione, '+esc(String(a.homework_open||0))+' do zrobienia')
+      +'</div>';
+    if(isT){
+      var st=a.students||[], inv=a.student_invites||[], subs=a.subteachers||[];
+      html+='<div class="acc-box"><h4>Uczniowie lektora</h4>'
+        +kv('Miejsca', esc(String(a.seats||0))+' (zajęte: '+(st.length+inv.length)+')')
+        +kv('Uczniowie ('+st.length+')', st.length?st.map(esc).join('<br>'):'—')
+        +(inv.length?kv('Zaproszeni, bez konta ('+inv.length+')', inv.map(esc).join('<br>')):'')
+        +(subs.length?kv('Podlektorzy ('+subs.length+')', subs.map(esc).join('<br>')):'')
+        +'</div>';
+    }
+    html+='</div>';
+
+    // AKCJE
+    html+='<h4 style="font-family:Quicksand,sans-serif; margin:18px 0 8px; font-size:15px;">Co możesz zrobić</h4><div class="acc-actions">';
+    if(!conf){
+      html+='<div class="acc-act"><div class="t">Adres e-mail niepotwierdzony</div><div class="d">Ta osoba nie kliknęła linku z maila, więc nie może się zalogować. Wyślij link jeszcze raz albo potwierdź adres ręcznie, jeśli wiesz, że adres jest prawdziwy (np. osoba napisała do Ciebie z niego).</div>'
+        +'<div class="row"><button class="btn btn-ghost btn-sm" data-act="resend">Wyślij link potwierdzający ponownie</button><button class="btn btn-ghost btn-sm" data-act="confirm">Potwierdź adres ręcznie</button></div></div>';
+    }
+    html+='<div class="acc-act"><div class="t">Nie pamięta hasła</div><div class="d">'+(a.provider==='google'?'Ta osoba loguje się przez Google, więc zwykle nie ma hasła. Wystarczy, że kliknie „Zaloguj się przez Google”. Link do ustawienia hasła możesz wysłać, jeśli chce mieć też hasło.':'Wyślemy tej osobie mail z linkiem do ustawienia nowego hasła.')+'</div>'
+      +'<div class="row"><button class="btn btn-ghost btn-sm" data-act="reset">Wyślij link do zmiany hasła</button></div></div>';
+    if(!isT){
+      if(a.teacher){
+        html+='<div class="acc-act"><div class="t">Odepnij od lektora</div><div class="d">Uczeń przestanie być na liście '+esc(a.teacher)+' i straci dostęp przyznany przez lektora. Jego konto i zrobione ćwiczenia zostają.</div>'
+          +'<div class="row"><button class="btn btn-danger btn-sm" data-act="unlink">Odepnij od lektora</button></div></div>';
+      } else {
+        html+='<div class="acc-act"><div class="t">Przypnij do lektora</div><div class="d">Uczeń dostanie pełny dostęp przez lektora i pojawi się w jego panelu.</div>'
+          +'<div class="row"><input type="email" id="actTeacher" placeholder="e-mail lektora"><button class="btn btn-ghost btn-sm" data-act="link">Przypnij</button></div></div>';
+      }
+    } else {
+      html+='<div class="acc-act"><div class="t">Dodaj ucznia do tego lektora</div><div class="d">Jeśli uczeń ma już konto, od razu dostanie dostęp. Jeśli nie, zapiszemy zaproszenie i dostęp włączy się po rejestracji. Uwaga: tu nie sprawdzamy limitu miejsc lektora.</div>'
+        +'<div class="row"><input type="email" id="actStudent" placeholder="e-mail ucznia"><button class="btn btn-ghost btn-sm" data-act="addstudent">Dodaj ucznia</button></div></div>';
+      if(a.access_source==='own_sub'){
+        html+='<div class="acc-act"><div class="t">Liczba miejsc</div><div class="d">Ten lektor płaci subskrypcję, więc liczba miejsc zależy od pakietu w Stripe. Zmienisz ją w zakładce Subskrypcje przyciskiem „Zmień pakiet”.</div></div>';
+      } else {
+        html+='<div class="acc-act"><div class="t">Zmień liczbę miejsc</div><div class="d">Dla lektorów bez płatnej subskrypcji (np. founderów). Teraz: '+esc(String(a.seats||0))+'.</div>'
+          +'<div class="row"><input type="number" id="actSeats" min="0" max="500" value="'+esc(String(a.seats||0))+'" style="min-width:90px; width:110px;"><button class="btn btn-ghost btn-sm" data-act="seats">Zapisz</button></div></div>';
+      }
+    }
+    html+='<div class="acc-act"><div class="t">Pobierz dane tej osoby</div><div class="d">Plik ze wszystkim, co widzisz wyżej. Przydaje się, gdy ktoś poprosi o swoje dane (RODO).</div>'
+      +'<div class="row"><button class="btn btn-soft btn-sm" data-act="export">Pobierz plik</button></div></div>';
+    html+='<div class="acc-act" style="border-color:#f3c4cf;"><div class="t" style="color:var(--red);">Usuń konto</div><div class="d">Na prośbę tej osoby (RODO). Usuwa konto, zrobione ćwiczenia i pracę domową. Uczniowie lektora zostają, tylko tracą dostęp od niego. Nie da się tego cofnąć. Jeśli jest trwająca subskrypcja, najpierw zakończ ją w zakładce Subskrypcje.</div>'
+      +'<div class="row"><button class="btn btn-danger btn-sm" data-act="delete">Usuń konto</button></div></div>';
+    html+='</div><div id="accMsg"></div>';
+    $('accDetail').innerHTML=html;
+    $('accDetail').querySelectorAll('[data-act]').forEach(function(b){ b.addEventListener('click', function(){ accAction(b.getAttribute('data-act'), b); }); });
+  }
+  function accDone(txt){ showMsg($('accMsg'), txt, true); }
+  function accErr(e){ showMsg($('accMsg'), 'Nie udało się: '+(e && e.message || e), false); }
+  function accAction(act, btn){
+    var a=CUR_ACC; if(!a) return; var email=a.email;
+    function busy(on){ btn.disabled=on; }
+    if(act==='resend'){
+      busy(true);
+      sb.auth.resend({ type:'signup', email:email }).then(function(r){ busy(false); if(r.error) return accErr(r.error); accDone('Wysłano ponownie link potwierdzający na '+email+'.'); });
+    } else if(act==='confirm'){
+      if(!confirm('Potwierdzić adres '+email+' ręcznie?\n\nZrób to tylko wtedy, gdy wiesz, że ten adres należy do tej osoby.')) return;
+      busy(true); rpcText('admin_confirm_email',{ p_email:email }).then(function(t){ accDone(t.replace(/^ok:\s*/,'')); openAccount(email); }).catch(function(e){ busy(false); accErr(e); });
+    } else if(act==='reset'){
+      busy(true);
+      sb.auth.resetPasswordForEmail(email,{ redirectTo:'https://easywonders.pl/konto?reset=1' }).then(function(r){ busy(false); if(r.error) return accErr(r.error); accDone('Wysłano link do zmiany hasła na '+email+'.'); });
+    } else if(act==='unlink'){
+      if(!confirm('Odpiąć '+email+' od lektora '+(a.teacher||'')+'?\n\nUczeń straci dostęp przyznany przez lektora.')) return;
+      busy(true); rpcText('admin_unlink_student',{ p_email:email }).then(function(t){ openAccount(email); setTimeout(function(){ accDone(t.replace(/^ok:\s*/,'')); },300); }).catch(function(e){ busy(false); accErr(e); });
+    } else if(act==='link'){
+      var t=($('actTeacher').value||'').trim(); if(!t) return accErr('Wpisz e-mail lektora.');
+      busy(true); rpcText('admin_link_student',{ p_student_email:email, p_teacher_email:t }).then(function(r){ openAccount(email); setTimeout(function(){ accDone(r.replace(/^ok:\s*/,'')); },300); }).catch(function(e){ busy(false); accErr(e); });
+    } else if(act==='addstudent'){
+      var s=($('actStudent').value||'').trim(); if(!s) return accErr('Wpisz e-mail ucznia.');
+      busy(true); rpcText('admin_link_student',{ p_student_email:s, p_teacher_email:email }).then(function(r){ openAccount(email); setTimeout(function(){ accDone(r.replace(/^ok:\s*/,'')); },300); }).catch(function(e){ busy(false); accErr(e); });
+    } else if(act==='seats'){
+      var n=parseInt($('actSeats').value,10); if(isNaN(n)) return accErr('Podaj liczbę.');
+      busy(true); rpcText('admin_set_seats',{ p_email:email, p_seats:n }).then(function(r){ openAccount(email); setTimeout(function(){ accDone(r.replace(/^ok:\s*/,'')); },300); }).catch(function(e){ busy(false); accErr(e); });
+    } else if(act==='export'){
+      var blob=new Blob([JSON.stringify(a,null,2)],{type:'application/json'});
+      var url=URL.createObjectURL(blob), l=document.createElement('a');
+      l.href=url; l.download='dane-'+email.replace(/[^a-z0-9@._-]/gi,'_')+'.json'; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    } else if(act==='delete'){
+      var typed=prompt('Usunięcia nie da się cofnąć.\n\nŻeby potwierdzić, wpisz adres e-mail tego konta:\n'+email);
+      if(typed===null) return;
+      if(typed.trim().toLowerCase()!==email.toLowerCase()) return accErr('Wpisany adres się nie zgadza, nic nie usunięto.');
+      busy(true); rpcText('admin_delete_account',{ p_email:email }).then(function(r){
+        $('accDetail').innerHTML='<div class="msg msg-ok">'+esc(r.replace(/^ok:\s*/,''))+'.</div>'; CUR_ACC=null; searchAccounts();
+      }).catch(function(e){ busy(false); accErr(e); });
+    }
+  }
+
+  // ===== MAILE =====
+  var JOBS={
+    'login-help-mail':['Pomoc przy logowaniu','Godzinę po nieudanym logowaniu, jeśli osoba na pewno nie dała rady się zalogować. Sprawdza co 10 minut.',true],
+    'confirm-nudge-hourly':['Przypomnienie: potwierdź adres e-mail','Do osób, które założyły konto, ale nie kliknęły linku. Co godzinę, w godzinach 8–17.',true],
+    'level-nudge-daily':['Zachęta dla ucznia: wybierz poziom i plan nauki','Codziennie ok. 10:17.',true],
+    'nudge-add-students-daily':['Zachęta dla lektora: dodaj pierwszego ucznia','Do lektorów bez uczniów, 48 godzin po założeniu konta. Codziennie ok. 9:00.',true],
+    'subscribe-nudge-daily':['Zachęta dla lektora do subskrypcji','Codziennie ok. 10:05.',true],
+    'charge-reminder-daily':['Przypomnienie o płatności (7 dni przed)','Wymagane przez zasady kart płatniczych. Sprawdza co godzinę, w godzinach 8–15.',false],
+    'subscription-active-mail':['Potwierdzenie: subskrypcja aktywna','Po pierwszej udanej płatności. Co godzinę w ciągu dnia.',false],
+    'verify-subscription-active-mail':['Kontrola: czy potwierdzenie subskrypcji doszło','Ponawia, jeśli wysyłka się nie udała.',false],
+    'expire-trials-daily':['Koniec okresów próbnych','Co godzinę kończy próby, którym minął termin, i wysyła maile „kończy się” / „zakończony”.',false],
+    'verify-trial-mails':['Kontrola: maile o okresie próbnym','Ponawia te, które się nie udały.',false],
+    'expire-founders-daily':['Koniec dostępów founderów','Codziennie ok. 9:30 wyłącza dostępy po terminie i wysyła mail.',false],
+    'verify-mail-dispatch-daily':['Kontrola: zachęty','Codziennie sprawdza, czy zachęty doszły, i ponawia nieudane.',false]
+  };
+  var MAIL_KIND={ trial_started:'Okres próbny — start', trial_ending:'Okres próbny — kończy się', trial_ended:'Okres próbny — zakończony', charge_reminder:'Przypomnienie o płatności', subscription_active:'Subskrypcja aktywna', login_help:'Pomoc przy logowaniu', level_nudge:'Zachęta: poziom i plan', confirm_nudge:'Przypomnienie: potwierdź e-mail', plan_mail:'Mail o planie nauki', nudge_students:'Zachęta: dodaj ucznia', nudge_subscribe:'Zachęta do subskrypcji' };
+  function loadMails(){
+    $('jobsList').innerHTML='<div class="muted" style="padding:8px;">Ładuję…</div>';
+    sb.rpc('admin_mail_overview').then(function(res){
+      if(res.error){ $('jobsList').innerHTML='<div class="msg msg-err">Błąd: '+esc(res.error.message)+'</div>'; return; }
+      var d=res.data||{}; if(d.error){ $('jobsList').innerHTML='<div class="msg msg-err">'+esc(d.error)+'</div>'; return; }
+      var jobs=(d.jobs||[]).slice().sort(function(a,b){ var A=JOBS[a.name], B=JOBS[b.name]; return (A&&A[2]?0:1)-(B&&B[2]?0:1); });
+      $('jobsList').innerHTML=jobs.map(function(j){
+        var m=JOBS[j.name]||[j.name,'',false];
+        var last=j.last_run?('Ostatnio: '+fdt(j.last_run)+' · '+(j.last_status==='succeeded'?'<span class="ok-yes">działa</span>':'<span class="ok-no">błąd</span>')):'Jeszcze nie uruchomione';
+        var ctrl=m[2]
+          ? '<label class="switch"><input type="checkbox" class="job-tg" data-job="'+esc(j.name)+'"'+(j.active?' checked':'')+'> '+(j.active?'włączone':'wstrzymane')+'</label>'
+          : '<span class="fnd-badge fnd-gone">systemowe</span>';
+        return '<div class="job"><div class="jt"><b>'+esc(m[0])+'</b><div>'+esc(m[1])+'</div><div>'+last+(j.active?'':' · <b class="ok-no">wstrzymane</b>')+'</div></div>'+ctrl+'</div>';
+      }).join('');
+      $('jobsList').querySelectorAll('.job-tg').forEach(function(cb){ cb.addEventListener('change', function(){
+        var on=cb.checked, name=cb.getAttribute('data-job');
+        if(!confirm((on?'Włączyć':'Wstrzymać')+': „'+(JOBS[name]||[name])[0]+'”?')){ cb.checked=!on; return; }
+        cb.disabled=true;
+        rpcText('admin_set_job_active',{ p_jobname:name, p_active:on }).then(function(){ loadMails(); }).catch(function(e){ alert('Błąd: '+e.message); cb.checked=!on; cb.disabled=false; });
+      }); });
+      var rec=d.recent||[];
+      if(!rec.length){ $('mailsRecent').innerHTML='<div class="muted">Brak.</div>'; return; }
+      $('mailsRecent').innerHTML='<table class="tbl"><thead><tr><th>Kiedy</th><th>Mail</th><th>Do kogo</th><th>Status</th></tr></thead><tbody>'+rec.map(function(r){
+        var bad=(r.status==='błąd'), wait=(r.status||'').indexOf('czeka')===0;
+        return '<tr><td style="white-space:nowrap;">'+fdt(r.at)+'</td><td>'+esc(MAIL_KIND[r.kind]||r.kind)+'</td><td>'+esc(r.email||'(konto usunięte)')+'</td><td><span class="fnd-badge '+(bad?'fnd-problem':(wait?'fnd-invited':'fnd-active'))+'">'+esc(r.status)+'</span></td></tr>';
+      }).join('')+'</tbody></table>';
+    });
+  }
+  $('refreshMailsBtn').addEventListener('click', loadMails);
+
+  // ===== STATYSTYKI =====
+  function loadStats(){
+    $('statsBody').innerHTML='<div class="muted" style="padding:8px;">Ładuję…</div>';
+    sb.rpc('admin_stats').then(function(res){
+      if(res.error){ $('statsBody').innerHTML='<div class="msg msg-err">Błąd: '+esc(res.error.message)+'</div>'; return; }
+      var s=res.data||{}; if(s.error){ $('statsBody').innerHTML='<div class="msg msg-err">'+esc(s.error)+'</div>'; return; }
+      function st(n,l){ return '<div class="stat"><div class="n">'+esc(String(n==null?0:n))+'</div><div class="l">'+esc(l)+'</div></div>'; }
+      var html='<div class="fnd-group-title">Konta</div><div class="stat-grid">'
+        +st(s.accounts,'wszystkich kont')+st(s.students,'uczniów')+st(s.teachers,'lektorów')
+        +st(s.signups_today,'nowych dziś')+st(s.signups_7d,'nowych w 7 dni')+st(s.signups_30d,'nowych w 30 dni')
+        +st(s.unconfirmed,'niepotwierdzonych adresów')+'</div>';
+      html+='<div class="fnd-group-title">Aktywność (7 dni)</div><div class="stat-grid">'
+        +st(s.active_7d,'osób korzystało z platformy')+st(s.logins_7d,'logowań')+st(s.completions_7d,'zrobionych ćwiczeń')+'</div>';
+      html+='<div class="fnd-group-title">Dostępy i płatności</div><div class="stat-grid">'
+        +st(s.subs_active,'płacących subskrypcji')+st(s.subs_trialing,'subskrypcji w okresie próbnym (z kartą)')
+        +st(s.trials_nocard,'okresów próbnych bez karty')+st(s.subs_cancelling,'anulowanych, jeszcze z dostępem')
+        +st(s.subs_problem,'z problemem z płatnością')+st(s.founders,'aktywnych founderów')+st(s.linked_students,'uczniów przypiętych do lektorów')+'</div>';
+      var daily=s.daily||[], max=Math.max.apply(null, daily.map(function(d){ return d.n; }).concat([1]));
+      html+='<div class="fnd-group-title">Nowe konta — ostatnie 14 dni</div><div class="bars">'+daily.map(function(d){
+        var dt=new Date(d.day+'T12:00:00');
+        return '<div class="b"><em>'+(d.n||'')+'</em><i style="height:'+Math.round((d.n/max)*90)+'%"></i><span>'+dt.getDate()+'.'+(dt.getMonth()+1)+'</span></div>';
+      }).join('')+'</div>';
+      var rec=s.recent||[];
+      html+='<div class="fnd-group-title">15 ostatnich rejestracji</div><div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Kiedy</th><th>E-mail</th><th>Typ</th><th>Dostęp</th><th>Potwierdzony</th><th>Skąd</th></tr></thead><tbody>'
+        +rec.map(function(r){ return '<tr><td style="white-space:nowrap;">'+fdt(r.created_at)+'</td><td><a href="#" class="st-acc" data-email="'+esc(r.email)+'">'+esc(r.email)+'</a></td><td>'+esc(ROLE_LABEL[r.role]||r.role)+'</td><td>'+esc(SRC_LABEL[r.access_source]||r.access_source||'')+'</td><td>'+(r.confirmed?'<span class="ok-yes">tak</span>':'<span class="ok-no">nie</span>')+'</td><td>'+esc(r.source||'—')+'</td></tr>'; }).join('')
+        +'</tbody></table></div>';
+      $('statsBody').innerHTML=html;
+      $('statsBody').querySelectorAll('.st-acc').forEach(function(l){ l.addEventListener('click', function(e){ e.preventDefault(); document.querySelector('.maintab[data-tab="accounts"]').click(); openAccount(l.getAttribute('data-email')); }); });
+    });
+  }
+  $('refreshStatsBtn').addEventListener('click', loadStats);
+
+
+  // ===== INSTRUKCJA AWARYJNA (treść trzymana w bazie, widoczna tylko po zalogowaniu) =====
+  function renderGuide(){
+    if($('guideBody').getAttribute('data-loaded')) return;
+    $('guideBody').innerHTML='<div class="muted">Ładuję instrukcję…</div>';
+    Promise.all([sb.rpc('admin_get_doc',{ p_key:'guide' }), sb.rpc('admin_get_doc',{ p_key:'notes' })]).then(function(rs){
+      var g=rs[0], n=rs[1];
+      if(g.error || (g.data && g.data.error)){ $('guideBody').innerHTML='<div class="msg msg-err">Nie udało się wczytać instrukcji: '+esc((g.error&&g.error.message)||g.data.error)+'</div>'; return; }
+      var notes=(n.data && n.data.html) || '';
+      $('guideBody').innerHTML=(g.data.html||'')
+        +'<h3>Moje notatki</h3><p class="hint-i" style="margin:0 0 8px;">Twoje własne zapiski, np. gdzie trzymasz hasła, kontakt do programisty, ważne daty. Widzisz je tylko Ty, po zalogowaniu. Nie wpisuj tu samych haseł.</p>'
+        +'<textarea id="myNotes" style="width:100%; min-height:160px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-family:Nunito,sans-serif; font-size:14px; line-height:1.5;"></textarea>'
+        +'<div style="display:flex; gap:10px; align-items:center; margin-top:8px;"><button class="btn btn-sm" id="saveNotesBtn">Zapisz notatki</button><span class="muted" id="notesInfo">'+(n.data && n.data.updated_at ? 'Zapisane '+fdt(n.data.updated_at) : '')+'</span></div>';
+      $('myNotes').value=notes;
+      $('guideBody').setAttribute('data-loaded','1');
+      $('saveNotesBtn').addEventListener('click', function(){
+        var b=this; b.disabled=true;
+        rpcText('admin_set_notes',{ p_text:$('myNotes').value }).then(function(){ b.disabled=false; $('notesInfo').textContent='Zapisane '+fdt(new Date().toISOString()); })
+          .catch(function(e){ b.disabled=false; $('notesInfo').textContent='Błąd: '+e.message; });
+      });
+    });
+  }
 
   $('grantBtn').addEventListener('click', function(){
     clearMsg($('grantMsg'));
