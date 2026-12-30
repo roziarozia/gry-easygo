@@ -848,10 +848,6 @@
       if(r.cancel_at) acts='<button class="btn btn-ghost btn-sm sub-act" data-a="resume" data-email="'+esc(r.email)+'">Cofnij anulowanie</button>';
       else acts='<button class="btn btn-ghost btn-sm sub-act" data-a="cancel_period_end" data-email="'+esc(r.email)+'">Anuluj na koniec okresu</button>'
         +'<button class="btn btn-danger btn-sm sub-act" data-a="cancel_now" data-email="'+esc(r.email)+'">Anuluj od razu</button>';
-      if(r.plan_type==='teacher'){
-        var opts=TPRICES.filter(function(p){ return p.cycle===r.cycle; }).map(function(p){ return '<option value="'+esc(p.price_id)+'"'+(p.price_id===r.price_id?' selected':'')+'>'+p.seats+' miejsc'+(p.price_id===r.price_id?' (obecny)':'')+'</option>'; }).join('');
-        acts+='<span style="display:inline-flex; gap:6px; align-items:center;"><select class="sub-price" data-email="'+esc(r.email)+'" style="border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:13px;">'+opts+'</select><button class="btn btn-ghost btn-sm sub-act" data-a="change_price" data-email="'+esc(r.email)+'">Zmień pakiet</button></span>';
-      }
     }
     return '<div class="sub-row"><div class="sub-top"><span class="fnd-email">'+esc(r.email)+(r.name?'<span class="sub-name">'+esc(r.name)+'</span>':'')+'</span><div class="fnd-meta">'+badges+'</div></div>'
       +'<div class="sub-lines">'+lines.join('<br>')+'</div>'+warn+(acts?'<div class="sub-actions">'+acts+'</div>':'')+'</div>';
@@ -874,15 +870,7 @@
     var r=SUBS.filter(function(x){ return x.email===email; })[0]||{};
     var extra=(r.role==='teacher' && r.students>0) ? '\n\nUwaga: to lektor z '+r.students+' uczniami. Oni też stracą dostęp, kiedy subskrypcja się skończy.' : '';
     var q, extraBody={};
-    if(a==='change_price'){
-      var sel=$('subsList').querySelector('.sub-price[data-email="'+email.replace(/"/g,'')+'"]');
-      var pid=sel?sel.value:'';
-      if(!pid || pid===r.price_id){ alert('Wybierz z listy inny pakiet niż obecny.'); return; }
-      var np=TPRICES.filter(function(p){ return p.price_id===pid; })[0]||{};
-      if(!confirm('Zmienić pakiet '+email+' na '+np.seats+' miejsc?\n\nStripe przeliczy różnicę proporcjonalnie i doliczy ją (albo odliczy) przy najbliższej płatności. Liczba miejsc w panelu lektora zmieni się sama po chwili.')) return;
-      extraBody={ price_id:pid };
-      q=null;
-    } else if(a==='cancel_period_end') q='Anulować subskrypcję '+email+' na koniec okresu?\n\nNie będzie kolejnej płatności. Dostęp zostaje do '+d(r.status==='trialing'&&r.trial_end?r.trial_end:r.period_end)+'. Klient dostanie e-mail z potwierdzeniem. Możesz to potem cofnąć.'+extra;
+    if(a==='cancel_period_end') q='Anulować subskrypcję '+email+' na koniec okresu?\n\nNie będzie kolejnej płatności. Dostęp zostaje do '+d(r.status==='trialing'&&r.trial_end?r.trial_end:r.period_end)+'. Klient dostanie e-mail z potwierdzeniem. Możesz to potem cofnąć.'+extra;
     else if(a==='cancel_now') q='Anulować subskrypcję '+email+' OD RAZU?\n\nDostęp skończy się natychmiast, bez zwrotu za bieżący okres (zwrot możesz zrobić osobno w Stripe). Klient dostanie e-mail. Tego nie da się cofnąć — klient musiałby kupić subskrypcję od nowa.'+extra;
     else q='Cofnąć anulowanie dla '+email+'?\n\nSubskrypcja będzie trwać dalej i kolejna płatność zostanie pobrana '+d(r.period_end)+'. Klient dostanie e-mail.';
     if(q!==null && !confirm(q)) return;
@@ -1014,7 +1002,7 @@
       html+='<div class="acc-act"><div class="t">Dodaj ucznia do tego lektora</div><div class="d">Jeśli uczeń ma już konto, od razu dostanie dostęp. Jeśli nie, zapiszemy zaproszenie i dostęp włączy się po rejestracji. Uwaga: tu nie sprawdzamy limitu miejsc lektora.</div>'
         +'<div class="row"><input type="email" id="actStudent" placeholder="e-mail ucznia"><button class="btn btn-ghost btn-sm" data-act="addstudent">Dodaj ucznia</button></div></div>';
       if(a.access_source==='own_sub'){
-        html+='<div class="acc-act"><div class="t">Liczba miejsc</div><div class="d">Ten lektor płaci subskrypcję, więc liczba miejsc zależy od pakietu w Stripe. Zmienisz ją w zakładce Subskrypcje przyciskiem „Zmień pakiet”.</div></div>';
+        html+='<div class="acc-act"><div class="t">Liczba miejsc</div><div class="d">Ten lektor płaci subskrypcję, więc liczba miejsc zależy od kupionego pakietu. Zmienić pakiet może tylko sam lektor, bo zmienia się kwota, którą płaci.</div></div>';
       } else {
         html+='<div class="acc-act"><div class="t">Zmień liczbę miejsc</div><div class="d">Dla lektorów bez płatnej subskrypcji (np. founderów). Teraz: '+esc(String(a.seats||0))+'.</div>'
           +'<div class="row"><input type="number" id="actSeats" min="0" max="500" value="'+esc(String(a.seats||0))+'" style="min-width:90px; width:110px;"><button class="btn btn-ghost btn-sm" data-act="seats">Zapisz</button></div></div>';
