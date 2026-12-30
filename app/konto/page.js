@@ -65,6 +65,7 @@ export default function Konto() {
         if(analyticsEnabled && myProfile){ posthog.identify(me.id, { role: myProfile.role }); }
         if(myProfile && myProfile.access_source === 'own_sub'){ $('subCard').classList.remove('hidden'); }
         if(myProfile){ await renderSubStatus(myProfile); }
+        if(myProfile){ renderPkgCard(myProfile); }
         renderRoleCard();
         renderNewsCard();
       })();
@@ -237,6 +238,87 @@ export default function Konto() {
         card.classList.remove('hidden');
       }
 
+
+      // ZMIANA PAKIETU (lektor z własną subskrypcją) — kwotę zmienia tylko sam klient, po zobaczeniu ceny.
+      async function callPkg(body){
+        var r = await sb.functions.invoke('change-package', { body: body });
+        if(r.error){
+          var t = r.error.message;
+          try{ if(r.error.context && r.error.context.json){ var j = await r.error.context.json(); if(j && j.error) t = j.error; } }catch(e){}
+          throw new Error(t);
+        }
+        if(r.data && r.data.error) throw new Error(r.data.error);
+        return r.data;
+      }
+      var pkgPreview = null;
+      async function renderPkgCard(p){
+        var card = $('pkgCard');
+        if(!card) return;
+        if(!(p.role === 'teacher' && p.access_source === 'own_sub' && ['active','trialing'].indexOf(p.subscription_status) !== -1 && !p.subscription_cancel_at)) return;
+        card.classList.remove('hidden');
+        $('pkgBody').innerHTML = '<p class="desc">Ładuję dostępne pakiety…</p>';
+        try{
+          var d = await callPkg({ action: 'options' });
+          var cyc = d.current.cycle === 'year' ? 'rok' : 'miesiąc';
+          var opts = d.options.filter(function(o){ return !o.current; }).map(function(o){
+            return '<option value="' + o.price_id + '"' + (o.too_small ? ' disabled' : '') + '>' + o.seats + ' miejsc — ' + o.amount + ' / ' + cyc + (o.too_small ? ' (masz zajętych ' + d.used + ')' : '') + '</option>';
+          }).join('');
+          $('pkgBody').innerHTML =
+            '<p class="status-line">Twój pakiet: <strong>' + d.current.seats + ' miejsc</strong> · ' + d.current.amount + ' / ' + cyc + '</p>' +
+            '<p class="status-line status-muted">Zajęte miejsca: ' + d.used + ' z ' + d.current.seats + ' (uczniowie, zaproszenia i miejsca podlektorów).</p>' +
+            '<div class="field" style="margin-top:14px;"><label for="pkgSel">Nowy pakiet</label><select id="pkgSel" class="pkg-sel"><option value="">— wybierz liczbę miejsc —</option>' + opts + '</select></div>' +
+            '<button class="btn secondary" id="pkgCheck">Sprawdź koszt zmiany</button>' +
+            '<div id="pkgSummary"></div><div class="msg" id="pkgMsg"></div>';
+          $('pkgSel').addEventListener('change', function(){ pkgPreview = null; $('pkgSummary').innerHTML = ''; msg($('pkgMsg'), '', ''); });
+          $('pkgCheck').addEventListener('click', checkPkg);
+        }catch(e){
+          $('pkgBody').innerHTML = '<p class="desc">' + String(e.message || e) + '</p>';
+        }
+      }
+      async function checkPkg(){
+        var id = $('pkgSel').value;
+        if(!id){ msg($('pkgMsg'), 'Wybierz nowy pakiet z listy.', 'err'); return; }
+        $('pkgCheck').disabled = true; msg($('pkgMsg'), 'Liczę…', '');
+        try{
+          var v = await callPkg({ action: 'preview', price_id: id });
+          pkgPreview = { price_id: id, proration_date: v.proration_date };
+          var lines = '<p class="status-title" style="margin-top:4px;">Po zmianie</p>' +
+            '<p class="status-line">Pakiet: <strong>' + v.new_seats + ' miejsc</strong>, cena <strong>' + v.new_amount + '</strong> / ' + v.cycle_word + '.</p>';
+          if(v.trialing){
+            lines += '<p class="status-line">Trwa okres próbny, więc teraz nic nie płacisz. Pierwsza płatność według nowej ceny: <strong>' + v.next_date + '</strong>.</p>';
+          } else {
+            lines += '<p class="status-line">Najbliższa płatność (' + v.next_date + '): <strong>' + v.next_total + '</strong>' +
+              (v.proration_sign === 'plus' ? ', w tym dopłata ' + v.proration + ' za pozostałą część bieżącego okresu.' :
+               v.proration_sign === 'minus' ? ', po odliczeniu ' + v.proration + ' za niewykorzystaną część obecnego pakietu.' : '.') + '</p>' +
+              '<p class="status-line status-muted">Nic nie pobieramy od razu. Różnicę uwzględnimy przy najbliższej płatności.</p>';
+          }
+          lines += '<p class="status-line status-muted">Nowa liczba miejsc działa od razu po potwierdzeniu. Dostaniesz e-mail z potwierdzeniem.</p>';
+          $('pkgSummary').innerHTML = '<div class="pkg-summary">' + lines +
+            '<button class="btn" id="pkgApply" style="margin-top:12px;">Potwierdzam zmianę pakietu</button></div>';
+          msg($('pkgMsg'), '', '');
+          $('pkgApply').addEventListener('click', applyPkg);
+        }catch(e){
+          msg($('pkgMsg'), String(e.message || e), 'err');
+        }
+        $('pkgCheck').disabled = false;
+      }
+      async function applyPkg(){
+        if(!pkgPreview) return;
+        $('pkgApply').disabled = true; $('pkgCheck').disabled = true; msg($('pkgMsg'), 'Zmieniam pakiet…', '');
+        try{
+          var r = await callPkg({ action: 'apply', price_id: pkgPreview.price_id, proration_date: pkgPreview.proration_date });
+          if(analyticsEnabled){ posthog.capture('teacher_package_changed', { seats: r.seats }); }
+          $('pkgSummary').innerHTML = '';
+          msg($('pkgMsg'), 'Gotowe! Masz teraz ' + r.seats + ' miejsc. Potwierdzenie wysłaliśmy e-mailem.', 'ok');
+          myProfile.seats = r.seats;
+          await renderSubStatus(myProfile);
+          setTimeout(function(){ renderPkgCard(myProfile); }, 2500);
+        }catch(e){
+          msg($('pkgMsg'), String(e.message || e), 'err');
+          $('pkgApply').disabled = false; $('pkgCheck').disabled = false;
+        }
+      }
+
       $('eye1').addEventListener('click', function(){ var inp = $('newPass'); inp.type = inp.type === 'password' ? 'text' : 'password'; });
 
       $('savePass').addEventListener('click', async function(){
@@ -373,9 +455,15 @@ export default function Konto() {
             <div className="msg" id="subMsg"></div>
             <div className="sub-info">
               <p><strong>Jak to działa?</strong></p>
-              <p>Możesz zmienić plan z miesięcznego na roczny lub odwrotnie. Nowy plan zaczyna obowiązywać od kolejnego okresu rozliczeniowego — do końca opłaconego okresu zachowujesz obecny plan i pełny dostęp.</p>
+              <p>Możesz zmienić rozliczenie z miesięcznego na roczne lub odwrotnie. Zmiana zaczyna obowiązywać od kolejnego okresu rozliczeniowego — do końca opłaconego okresu zachowujesz obecne rozliczenie i pełny dostęp.</p>
               <p>Jeśli anulujesz subskrypcję, zachowujesz dostęp do końca opłaconego okresu. Opłacony okres nie podlega zwrotowi.</p>
             </div>
+          </div>
+
+          <div className="card hidden" id="pkgCard">
+            <h2>Pakiet lektora</h2>
+            <p className="desc">Potrzebujesz więcej miejsc dla uczniów albo mniej? Wybierz nowy pakiet. Zanim cokolwiek zmienisz, pokażemy dokładną kwotę.</p>
+            <div id="pkgBody"></div>
           </div>
 
           <div className="card">
@@ -495,4 +583,8 @@ const CSS = `
   .card.status-warn{ border-color:#f0d9a0; background:#fdf8ec; }
   .card.status-warn .status-title{ color:#a06a12; }
   .card.status-none{ border-color:#f0c4dd; background:#fdf2f8; }
+  .pkg-sel{ width:100%; font-family:inherit; font-size:15px; border:1.5px solid var(--eg-line); background:var(--eg-card); color:var(--eg-ink); border-radius:12px; padding:12px 15px; outline:none; }
+  .pkg-sel:focus{ border-color:var(--eg-violet); }
+  .pkg-summary{ margin-top:16px; padding:16px 18px; border-radius:14px; background:#fdf8ec; border:1.5px solid #f0d9a0; }
+  html.eg-dark .pkg-summary{ background:#3a3320; border-color:#5a4d28; }
 `;
