@@ -53,6 +53,16 @@
   .fnd-invited{ background:#fff4e5; color:#c77d1a; }
   .fnd-gone{ background:#f3eff8; color:var(--muted); }
   .fnd-info{ font-size:12.5px; color:var(--muted); }
+  .sub-row{ border:1px solid var(--line); border-radius:12px; padding:13px 15px; margin-bottom:10px; }
+  .sub-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .sub-top .fnd-email{ flex:1; min-width:200px; font-weight:700; font-size:14.5px; }
+  .sub-name{ font-weight:600; color:var(--muted); font-size:13px; margin-left:6px; }
+  .sub-lines{ font-size:13px; color:var(--muted); margin-top:6px; line-height:1.55; }
+  .sub-warn{ font-size:12.5px; color:#a5651a; background:#fff7e8; border-radius:8px; padding:5px 10px; margin-top:8px; display:inline-block; }
+  .sub-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .fnd-problem{ background:#fdeaee; color:var(--red); }
+  .sub-log{ font-size:13px; border-top:1px solid var(--line); padding:8px 2px; display:flex; gap:12px; flex-wrap:wrap; }
+  .sub-log .when{ color:var(--muted); min-width:120px; }
   .backbar{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
   .backbar .btn-back{ background:var(--soft); color:var(--ink); border:none; border-radius:10px; padding:9px 16px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
   .backbar .btn-back:hover{ background:#e8e1f2; }
@@ -161,6 +171,7 @@
     <div class="maintabs" id="mainTabs">
       <button class="maintab active" data-tab="exercises">Ćwiczenia</button>
       <button class="maintab" data-tab="founders">Dostępy founderów</button>
+      <button class="maintab" data-tab="subs">Subskrypcje</button>
     </div>
 
     <!-- WIDOK ĆWICZEŃ -->
@@ -572,6 +583,24 @@
         <div id="foundersList" style="margin-top:12px;"></div>
       </div>
     </div>
+
+    <!-- WIDOK SUBSKRYPCJI -->
+    <div id="subsTab" class="hidden">
+      <div class="panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <h3 style="margin:0;">Subskrypcje klientów</h3>
+          <button class="btn btn-soft btn-sm" id="refreshSubsBtn">Odśwież</button>
+        </div>
+        <div class="hint-i">Dane pobierane na żywo ze Stripe. „Anuluj na koniec okresu” działa tak samo, jak anulowanie przez klienta: dostęp zostaje do końca opłaconego okresu i nie będzie kolejnej płatności. Klient dostaje e-mail z potwierdzeniem. Zwroty pieniędzy robisz w Stripe.</div>
+        <input type="text" id="subsSearch" placeholder="Szukaj po e-mailu lub imieniu…" style="width:100%; border:1px solid var(--line); border-radius:9px; padding:9px 12px; font-size:14px; margin-top:12px; font-family:'Nunito',sans-serif;">
+        <div id="subsList" style="margin-top:12px;"></div>
+      </div>
+      <div class="panel" style="margin-top:20px;">
+        <h3 style="margin:0 0 6px;">Historia Twoich zmian</h3>
+        <div class="hint-i">Ostatnie 30 operacji wykonanych w tym panelu.</div>
+        <div id="subsLog" style="margin-top:8px;"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -613,7 +642,9 @@
       var tab=b.getAttribute('data-tab');
       $('exercisesTab').classList.toggle('hidden', tab!=='exercises');
       $('foundersTab').classList.toggle('hidden', tab!=='founders');
+      $('subsTab').classList.toggle('hidden', tab!=='subs');
       if(tab==='founders') loadFounders();
+      if(tab==='subs') loadSubs();
     });
   });
 
@@ -667,6 +698,90 @@
     });
   }
   $('refreshFndBtn').addEventListener('click', loadFounders);
+  // ===== SUBSKRYPCJE =====
+  var SUBS=[];
+  var SUB_STATUS={ trialing:['okres próbny','fnd-invited'], active:['aktywna','fnd-active'], past_due:['problem z płatnością','fnd-problem'], unpaid:['wstrzymana — brak płatności','fnd-problem'], incomplete:['niedokończona','fnd-gone'], canceled:['zamknięta','fnd-gone'], incomplete_expired:['zamknięta','fnd-gone'], paused:['wstrzymana','fnd-gone'] };
+  var ACT_LABEL={ cancel_period_end:'Anulowanie na koniec okresu', cancel_now:'Anulowanie od razu', resume:'Cofnięcie anulowania' };
+  function d(x){ if(!x) return '—'; return new Date(x).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+  function callSubs(body){ return sb.functions.invoke('admin-subscriptions', { body: body }).then(function(res){
+    if(res.error){
+      var ctx=res.error.context;
+      if(ctx && ctx.json){ return ctx.json().then(function(j){ throw new Error((j&&j.error)||res.error.message); }, function(){ throw new Error(res.error.message); }); }
+      throw new Error(res.error.message);
+    }
+    if(res.data && res.data.error) throw new Error(res.data.error);
+    return res.data;
+  }); }
+  function loadSubs(){
+    $('subsList').innerHTML='<div class="muted" style="padding:10px;">Pobieram dane ze Stripe…</div>';
+    callSubs({ action:'list' }).then(function(data){
+      SUBS=data.rows||[]; renderSubs(); renderSubsLog(data.log||[]);
+    }).catch(function(e){ $('subsList').innerHTML='<div class="msg msg-err">Błąd: '+esc(e.message)+'</div>'; });
+  }
+  function renderSubsLog(log){
+    if(!log.length){ $('subsLog').innerHTML='<div class="muted" style="padding:6px 2px;">Na razie nic nie zmieniałaś.</div>'; return; }
+    $('subsLog').innerHTML=log.map(function(l){
+      var t=new Date(l.created_at);
+      var when=t.toLocaleDateString('pl-PL')+' '+t.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+      return '<div class="sub-log"><span class="when">'+esc(when)+'</span><b>'+esc(l.email)+'</b><span>'+esc(ACT_LABEL[l.action]||l.action)+' — '+esc(l.result||'')+'</span></div>';
+    }).join('');
+  }
+  function subRow(r){
+    var st=SUB_STATUS[r.status]||[r.status,'fnd-gone'];
+    var closed=(r.status==='canceled'||r.status==='incomplete_expired');
+    var badges='<span class="fnd-badge '+st[1]+'">'+esc(st[0])+'</span>';
+    if(r.cancel_at && !closed) badges+=' <span class="fnd-badge fnd-problem">anulowana — dostęp do '+d(r.cancel_at)+'</span>';
+    var lines=[];
+    if(r.error){ lines.push('Nie udało się pobrać danych ze Stripe: '+esc(r.error)); }
+    else {
+      lines.push(esc(r.plan||'')+' · od '+d(r.created));
+      if(!closed){
+        if(r.status==='trialing' && r.trial_end && !r.cancel_at) lines.push('Okres próbny do '+d(r.trial_end)+', pierwsza płatność tego dnia');
+        else if(r.cancel_at) lines.push('Nie będzie kolejnej płatności. Dostęp kończy się '+d(r.cancel_at));
+        else lines.push('Kolejna płatność: '+d(r.period_end));
+      }
+    }
+    var warn=(r.role==='teacher' && r.students>0 && !closed) ? '<div class="sub-warn">Lektor ma '+r.students+' uczniów — po zakończeniu subskrypcji oni też stracą dostęp.</div>' : '';
+    var acts='';
+    if(!closed && !r.error){
+      if(r.cancel_at) acts='<button class="btn btn-ghost btn-sm sub-act" data-a="resume" data-email="'+esc(r.email)+'">Cofnij anulowanie</button>';
+      else acts='<button class="btn btn-ghost btn-sm sub-act" data-a="cancel_period_end" data-email="'+esc(r.email)+'">Anuluj na koniec okresu</button>'
+        +'<button class="btn btn-danger btn-sm sub-act" data-a="cancel_now" data-email="'+esc(r.email)+'">Anuluj od razu</button>';
+    }
+    return '<div class="sub-row"><div class="sub-top"><span class="fnd-email">'+esc(r.email)+(r.name?'<span class="sub-name">'+esc(r.name)+'</span>':'')+'</span><div class="fnd-meta">'+badges+'</div></div>'
+      +'<div class="sub-lines">'+lines.join('<br>')+'</div>'+warn+(acts?'<div class="sub-actions">'+acts+'</div>':'')+'</div>';
+  }
+  function renderSubs(){
+    var q=($('subsSearch').value||'').trim().toLowerCase();
+    var rows=SUBS.filter(function(r){ return !q || (r.email||'').toLowerCase().indexOf(q)>=0 || (r.name||'').toLowerCase().indexOf(q)>=0; });
+    var open=rows.filter(function(r){ return r.status!=='canceled' && r.status!=='incomplete_expired'; });
+    var closed=rows.filter(function(r){ return r.status==='canceled' || r.status==='incomplete_expired'; });
+    open.sort(function(a,b){ return (a.email||'').localeCompare(b.email||''); });
+    var html='';
+    html+='<div class="fnd-group-title">Trwające ('+open.length+')</div>';
+    html+= open.length ? open.map(subRow).join('') : '<div class="muted" style="padding:6px 2px;">Brak trwających subskrypcji'+(q?' dla tego wyszukiwania':'')+'.</div>';
+    if(closed.length){ html+='<details style="margin-top:14px;"><summary class="fnd-group-title" style="cursor:pointer;">Zamknięte ('+closed.length+')</summary>'+closed.map(subRow).join('')+'</details>'; }
+    $('subsList').innerHTML=html;
+    $('subsList').querySelectorAll('.sub-act').forEach(function(b){ b.addEventListener('click', function(){ subAction(b); }); });
+  }
+  function subAction(b){
+    var a=b.getAttribute('data-a'), email=b.getAttribute('data-email');
+    var r=SUBS.filter(function(x){ return x.email===email; })[0]||{};
+    var extra=(r.role==='teacher' && r.students>0) ? '\n\nUwaga: to lektor z '+r.students+' uczniami. Oni też stracą dostęp, kiedy subskrypcja się skończy.' : '';
+    var q;
+    if(a==='cancel_period_end') q='Anulować subskrypcję '+email+' na koniec okresu?\n\nNie będzie kolejnej płatności. Dostęp zostaje do '+d(r.status==='trialing'&&r.trial_end?r.trial_end:r.period_end)+'. Klient dostanie e-mail z potwierdzeniem. Możesz to potem cofnąć.'+extra;
+    else if(a==='cancel_now') q='Anulować subskrypcję '+email+' OD RAZU?\n\nDostęp skończy się natychmiast, bez zwrotu za bieżący okres (zwrot możesz zrobić osobno w Stripe). Klient dostanie e-mail. Tego nie da się cofnąć — klient musiałby kupić subskrypcję od nowa.'+extra;
+    else q='Cofnąć anulowanie dla '+email+'?\n\nSubskrypcja będzie trwać dalej i kolejna płatność zostanie pobrana '+d(r.period_end)+'. Klient dostanie e-mail.';
+    if(!confirm(q)) return;
+    b.disabled=true; var old=b.textContent; b.textContent='Chwilka…';
+    callSubs({ action:a, email:email }).then(function(res){
+      alert('Gotowe: '+(res.result||'zrobione'));
+      loadSubs();
+    }).catch(function(e){ alert('Błąd: '+e.message); b.disabled=false; b.textContent=old; });
+  }
+  $('refreshSubsBtn').addEventListener('click', loadSubs);
+  $('subsSearch').addEventListener('input', renderSubs);
+
   $('grantBtn').addEventListener('click', function(){
     clearMsg($('grantMsg'));
     var email=($('fndEmail').value||'').trim();
