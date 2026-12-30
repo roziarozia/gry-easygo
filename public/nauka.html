@@ -110,6 +110,11 @@
   .hero-lead{ font-size:18px; color:var(--ink); font-weight:600; margin:0 0 6px; }
   .hero-sub{ font-size:15.5px; color:var(--muted); margin:0 auto; max-width:480px; line-height:1.6; }
   .pink{ color:#ff5fa2; }
+  /* liczba artykułów – liczona automatycznie z opublikowanych artykułów */
+  .hero-count{ font-family:'Outfit',sans-serif; font-weight:400; font-size:13px; letter-spacing:.06em; color:#a39cb0; margin:12px 0 0; min-height:1.3em; }
+  .hero-count b{ font-weight:700; color:var(--magenta); }
+  :root[data-theme="dark"] .hero-count{ color:#8f88a0; }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .hero-count{ color:#8f88a0; } }
   .hero .line{ width:46px; height:3px; background:var(--gold); margin:22px auto 0; border-radius:2px; }
 
   /* wyszukiwarka */
@@ -134,7 +139,19 @@
   .post{ display:block; text-decoration:none; color:inherit; cursor:pointer; }
   .post-cover{ width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:10px; background:var(--soft); display:block; margin-bottom:13px; transition:transform .25s; }
   .post-cover-ph{ width:100%; aspect-ratio:3/2; border-radius:10px; display:flex; align-items:center; justify-content:center; background:var(--soft); color:var(--lavender); font-family:'Outfit',sans-serif; font-weight:600; font-size:18px; font-style:italic; margin-bottom:13px; }
-  .post:hover .post-cover, .post:hover .post-cover-ph{ transform:translateY(-3px); }
+  .post-cw{ position:relative; margin-bottom:13px; transition:transform .25s; }
+  .post-cw .post-cover, .post-cw .post-cover-ph{ margin-bottom:0; }
+  .post:hover .post-cw{ transform:translateY(-3px); }
+  /* znaczek „Przeczytane” na okładce */
+  .post-read{ position:absolute; left:10px; bottom:10px; display:inline-flex; align-items:center; gap:4px; background:#f6f1ae; color:#2a2730; font-family:'Outfit',sans-serif; font-weight:700; font-size:12px; padding:4px 10px 4px 8px; border-radius:999px; box-shadow:0 2px 8px rgba(42,39,48,.15); }
+  .post-time{ font-family:'Outfit',sans-serif; font-size:12px; font-weight:500; color:var(--muted); letter-spacing:.01em; }
+  .post-badges .badge-cat + .post-time::before{ content:'·'; margin:0 6px; color:var(--muted); }
+  /* „Najnowsze” nad listą */
+  .sec-h{ font-family:'Outfit',sans-serif; font-weight:600; font-size:21px; color:var(--ink); margin:0 0 16px; display:flex; align-items:center; gap:12px; }
+  .sec-h::after{ content:''; flex:1; height:1px; background:var(--line); }
+  .newest{ margin:0 0 40px; }
+  .newest[hidden]{ display:none; }
+  .all-h[hidden]{ display:none; }
   .post-badges{ margin-bottom:7px; }
   .badge-cat{ font-family:'Outfit',sans-serif; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--magenta); }
   .post h2{ font-family:'Outfit',sans-serif; font-weight:600; font-size:19px; line-height:1.25; margin:0 0 6px; color:var(--ink); text-wrap:balance; }
@@ -391,6 +408,30 @@
   /* Praca domowa: artykuł zadany przez lektora */
   .art-hw:empty{ display:none; }
   .art-hw{ margin:-4px 0 22px; }
+  .art-badges .art-time{ font-family:'Outfit',sans-serif; font-size:13px; font-weight:500; color:var(--muted); }
+  .art-badges .badge-cat + .art-time::before{ content:'·'; margin:0 7px; }
+  /* pod artykułem: „Oznacz jako przeczytane” + „Skopiuj link” */
+  .art-actions{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:34px 0 6px; }
+  .art-actions button{ font-family:'Outfit',sans-serif; font-weight:700; font-size:14.5px; display:inline-flex; align-items:center; gap:7px; padding:10px 20px; border-radius:999px; cursor:pointer; transition:background .18s, color .18s, border-color .18s; }
+  .aa-read{ background:transparent; color:var(--magenta); border:2px solid var(--magenta); }
+  .aa-read:hover{ background:var(--magenta); color:#fff; }
+  .aa-read.is-done{ background:#f6f1ae; border-color:#f6f1ae; color:#2a2730; }
+  .aa-read.is-done:hover{ background:#efe79a; border-color:#efe79a; color:#2a2730; }
+  .aa-copy{ background:transparent; color:var(--muted); border:2px solid var(--line); }
+  .aa-copy:hover{ border-color:var(--lavender); color:var(--ink); }
+  .aa-copy.is-ok{ border-color:var(--lavender); color:var(--ink); }
+  /* postęp czytania: na szerokim ekranie cienka pionowa linia po lewej (puste tło), na węższym 3 px u samej góry */
+  .rprog{ display:none; }
+  body.art-open .rprog{ display:block; }
+  .rprog-track{ position:fixed; top:0; left:0; right:0; height:3px; background:transparent; z-index:101; pointer-events:none; }
+  .rprog-fill{ height:100%; width:0; background:var(--magenta); opacity:.85; border-radius:0 2px 2px 0; transition:width .12s linear; }
+  .rprog-lbl{ display:none; }
+  @media (min-width:1300px) and (min-height:620px){
+    .rprog-track{ top:110px; left:calc(50% - 404px); right:auto; width:3px; height:min(360px, calc(100vh - 260px)); background:var(--line); border-radius:3px; }
+    .rprog-fill{ width:100%; height:0; border-radius:3px; transition:height .12s linear; }
+    .rprog-lbl{ display:block; position:fixed; left:calc(50% - 404px + 1.5px); transform:translateX(-50%); top:calc(110px + min(360px, calc(100vh - 260px)) + 12px); width:96px; text-align:center; font-family:'Outfit',sans-serif; font-size:12px; line-height:1.35; color:var(--muted); pointer-events:none; }
+  }
+  @media print{ .rprog, .art-actions{ display:none !important; } }
   .art-hw-btn{ display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--magenta); background:transparent; color:var(--magenta); font-family:'Outfit',sans-serif; font-weight:700; font-size:14.5px; padding:9px 18px; border-radius:999px; cursor:pointer; transition:background .16s, color .16s; }
   .art-hw-btn:hover{ background:var(--magenta); color:#fff; }
   .art-hw-note{ display:flex; align-items:center; gap:10px; background:#efe9fa; color:#4f3a7a; border-radius:12px; padding:12px 16px; font-size:15px; line-height:1.45; }
@@ -566,6 +607,7 @@ AAAAAA==") no-repeat center/contain; }
     <h1 class="hero-title blog-mark" aria-label="Blog EasyWonders"><span class="bm-blog" aria-hidden="true">BLOG</span><span class="bm-ew" aria-hidden="true"><span class="b-easy">EASY</span><span class="b-wonders">WONDERS</span></span></h1>
     <p class="hero-lead">Wyjaśnienia w formie, jakiej potrzebujesz <span class="pink">&#9829;</span></p>
     <p class="hero-sub">Przeczytaj, a potem utrwal wiedzę, korzystając z naszych ćwiczeń!</p>
+    <p class="hero-count" id="heroCount" aria-live="polite"></p>
     <div class="line"></div>
   </header>
 
@@ -600,6 +642,11 @@ AAAAAA==") no-repeat center/contain; }
   <div class="catbar" id="catbar"></div>
 
   <div class="list">
+    <section class="newest" id="newest" hidden aria-label="Najnowsze artykuły">
+      <h2 class="sec-h">Najnowsze</h2>
+      <div class="grid" id="newestGrid"></div>
+    </section>
+    <h2 class="sec-h all-h" id="allH" hidden>Wszystkie artykuły</h2>
     <div id="grid" class="grid"></div>
     <div id="listMsg" class="loading">Ładuję artykuły…</div>
     <nav class="pager" id="pager" aria-label="Strony artykułów"></nav>
@@ -612,6 +659,8 @@ AAAAAA==") no-repeat center/contain; }
      artTitle, artContent oraz <title> i meta. Przy zmianach w tym pliku zostaw je bez zmian. -->
 <!-- Boczny baner z ćwiczeniami (widoczny tylko na szerokich ekranach, gdy otwarty jest artykuł) -->
 <aside class="art-rail" id="artRail" aria-label="Ćwiczenia EasyWonders"></aside>
+<!-- postęp czytania artykułu -->
+<div class="rprog" id="rprog" aria-hidden="true"><div class="rprog-track"><div class="rprog-fill" id="rprogFill"></div></div><div class="rprog-lbl" id="rprogLbl"></div></div>
 <article id="articleView" class="article hidden">
   <div class="art-back"><a href="#" id="backToList">&#8592; Wszystkie artykuły</a></div>
   <div id="artCoverSlot"></div>
@@ -619,6 +668,11 @@ AAAAAA==") no-repeat center/contain; }
   <h1 id="artTitle"></h1>
   <div class="art-hw" id="artHw"></div>
   <div class="art-content" id="artContent"></div>
+
+  <div class="art-actions" id="artActions">
+    <button type="button" class="aa-read" id="aaRead" aria-pressed="false">Oznacz jako przeczytane</button>
+    <button type="button" class="aa-copy" id="aaCopy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span>Skopiuj link</span></button>
+  </div>
 
   <div class="practice" id="artPractice"></div>
 
@@ -793,6 +847,18 @@ AAAAAA==") no-repeat center/contain; }
     .replace(/ó/g,'o').replace(/ś/g,'s').replace(/ź/g,'z').replace(/ż/g,'z'); }
   function catLabel(c){ var m={gramatyka:'Gramatyka',slownictwo:'Słownictwo',porady:'Porady',inne:'Inne'}; return m[c]||c; }
 
+  // „85 artykułów” – odmiana: 1 artykuł, 2–4 / 22–24… artykuły, reszta artykułów
+  function plArt(n){
+    if(n===1) return 'artykuł';
+    var d=n%10, h=n%100;
+    return (d>=2 && d<=4 && !(h>=12 && h<=14)) ? 'artykuły' : 'artykułów';
+  }
+  function renderCount(){
+    var el=document.getElementById('heroCount'); if(!el) return;
+    var n=ALL.length; if(!n){ el.textContent=''; return; }
+    el.innerHTML='Na blogu jest już <b>'+n+'</b> '+plArt(n)+' i ciągle dopisujemy nowe';
+  }
+
   function renderCatBar(){
     var order = ['gramatyka','porady','slownictwo','inne'];
     var cats = [];
@@ -820,9 +886,14 @@ AAAAAA==") no-repeat center/contain; }
       }
       return true;
     });
+    if(newestOn()){
+      var nw = {}; newestList().forEach(function(a){ nw[a.slug] = 1; });
+      items = items.filter(function(a){ return !nw[a.slug]; });
+    }
     var pages = Math.max(1, Math.ceil(items.length / PER_PAGE));
     if(curPage > pages) curPage = pages;
     renderPager(pages);
+    renderNewest();
     if(!items.length){
       grid.innerHTML='';
       listMsg.className='empty';
@@ -832,23 +903,151 @@ AAAAAA==") no-repeat center/contain; }
     }
     listMsg.classList.add('hidden');
     items = items.slice((curPage-1)*PER_PAGE, curPage*PER_PAGE);
-    grid.innerHTML = items.map(function(a){
-      var cover = a.cover_url
-        ? '<img class="post-cover" src="'+esc(ewThumb(a.cover_url,800))+'" data-o="'+esc(a.cover_url)+'" onerror="ewImgFallback(this)" alt="'+esc(a.title)+'" loading="lazy" decoding="async">'
-        : '<div class="post-cover-ph">EasyWonders</div>';
-      var cat = a.category ? '<span class="badge-cat">'+esc(catLabel(a.category))+'</span>' : '';
-      return '<a class="post" href="/nauka/'+encodeURIComponent(a.slug)+'" data-slug="'+esc(a.slug)+'">'
-        + cover
-        + '<div class="post-badges">'+cat+'</div>'
-        + '<h2>'+esc(a.title)+'</h2>'
-        + '<p>'+esc(a.excerpt)+'</p>'
-        + '<span class="post-more">Czytaj dalej <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-        + '</a>';
-    }).join('');
-    grid.querySelectorAll('.post').forEach(function(card){
-      card.addEventListener('click', function(ev){ ev.preventDefault(); openArticle(card.getAttribute('data-slug'), true); });
+    grid.innerHTML = items.map(postCard).join('');
+    bindCards(grid);
+  }
+
+  function postCard(a){
+    var cover = a.cover_url
+      ? '<img class="post-cover" src="'+esc(ewThumb(a.cover_url,800))+'" data-o="'+esc(a.cover_url)+'" onerror="ewImgFallback(this)" alt="'+esc(a.title)+'" loading="lazy" decoding="async">'
+      : '<div class="post-cover-ph">EasyWonders</div>';
+    var cat = a.category ? '<span class="badge-cat">'+esc(catLabel(a.category))+'</span>' : '';
+    var time = a.read_min ? '<span class="post-time">'+a.read_min+' min czytania</span>' : '';
+    var read = isRead(a.slug) ? '<span class="post-read">'+CHECK_S+'Przeczytane</span>' : '';
+    return '<a class="post" href="/nauka/'+encodeURIComponent(a.slug)+'" data-slug="'+esc(a.slug)+'">'
+      + '<div class="post-cw">' + cover + read + '</div>'
+      + '<div class="post-badges">'+cat+time+'</div>'
+      + '<h2>'+esc(a.title)+'</h2>'
+      + '<p>'+esc(a.excerpt)+'</p>'
+      + '<span class="post-more">Czytaj dalej <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+      + '</a>';
+  }
+  function bindCards(root){
+    root.querySelectorAll('.post').forEach(function(card){
+      card.addEventListener('click', function(ev){
+        if(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return; // nowa karta - zwykły link
+        ev.preventDefault(); openArticle(card.getAttribute('data-slug'), true);
+      });
     });
   }
+
+  // „Najnowsze”: 3 ostatnio opublikowane, tylko gdy nie ma wyszukiwania ani filtra i jesteśmy na 1. stronie
+  var NEWEST_N = 3;
+  function newestList(){
+    return ALL.filter(function(a){ return a.published_at; }).slice().sort(function(x,y){
+      return String(y.published_at).localeCompare(String(x.published_at));
+    }).slice(0, NEWEST_N);
+  }
+  function newestOn(){ return !curSearch && curCat === 'all' && ALL.length > NEWEST_N * 3; }
+  function renderNewest(){
+    var box = document.getElementById('newest'), g = document.getElementById('newestGrid'), h = document.getElementById('allH');
+    if(!box) return;
+    var show = newestOn() && curPage === 1;
+    box.hidden = !show; h.hidden = !show;
+    if(!show){ g.innerHTML = ''; return; }
+    g.innerHTML = newestList().map(postCard).join('');
+    bindCards(g);
+  }
+
+  // ===== PRZECZYTANE =====
+  // Ten sam zapis co w planie nauki: na urządzeniu (ew_read_articles) i na koncie (read_articles),
+  // więc „Przeczytane” widać na blogu, w planie nauki i w „Zrobione” na stronie głównej.
+  var CHECK_S = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function getRead(){ try{ return JSON.parse(localStorage.getItem('ew_read_articles') || '{}') || {}; }catch(e){ return {}; } }
+  function isRead(slug){ return !!getRead()[slug]; }
+  function saveRead(r){
+    try{ localStorage.setItem('ew_read_articles', JSON.stringify(r)); }catch(e){}
+    try{ sb.auth.getSession().then(function(x){ if(x && x.data && x.data.session) return sb.auth.updateUser({ data:{ read_articles: r } }); }).catch(function(){}); }catch(e){}
+    try{ window.dispatchEvent(new Event('ew-read-change')); }catch(e){}
+  }
+  function toggleRead(slug){
+    var r = getRead();
+    if(r[slug]) delete r[slug]; else r[slug] = new Date().toISOString();
+    saveRead(r);
+  }
+  // po zalogowaniu dociągnij przeczytane z konta (np. zaznaczone na telefonie)
+  try{
+    sb.auth.getSession().then(function(x){
+      var s = x && x.data ? x.data.session : null;
+      var mr = s && s.user && s.user.user_metadata ? s.user.user_metadata.read_articles : null;
+      if(!mr || typeof mr !== 'object') return;
+      var loc = getRead(), changed = false;
+      Object.keys(mr).forEach(function(k){ if(!loc[k]){ loc[k] = mr[k]; changed = true; } });
+      if(!changed) return;
+      try{ localStorage.setItem('ew_read_articles', JSON.stringify(loc)); }catch(e){}
+      window.dispatchEvent(new Event('ew-read-change'));
+    }).catch(function(){});
+  }catch(e){}
+
+  function curArtSlug(){ var m = location.pathname.match(/^\/nauka\/([^\/?#]+)/); return m ? decodeURIComponent(m[1]) : null; }
+  var aaRead = document.getElementById('aaRead'), aaCopy = document.getElementById('aaCopy');
+  function paintReadBtn(){
+    var slug = curArtSlug(); if(!aaRead || !slug) return;
+    var done = isRead(slug);
+    aaRead.classList.toggle('is-done', done);
+    aaRead.innerHTML = done ? CHECK_S.replace('width="12" height="12"','width="15" height="15"') + 'Przeczytane' : 'Oznacz jako przeczytane';
+    aaRead.setAttribute('aria-pressed', done ? 'true' : 'false');
+    aaRead.title = done ? 'Kliknij, żeby odznaczyć' : '';
+  }
+  if(aaRead) aaRead.addEventListener('click', function(){ var slug = curArtSlug(); if(slug) toggleRead(slug); });
+  window.addEventListener('ew-read-change', function(){
+    paintReadBtn();
+    if(!listView.classList.contains('hidden') && ALL.length){ renderNewest(); renderGrid(); }
+  });
+
+  // „Skopiuj link” – czysty adres artykułu (bez ?plan= itp.)
+  if(aaCopy) aaCopy.addEventListener('click', function(){
+    var slug = curArtSlug(); if(!slug) return;
+    var url = location.origin + '/nauka/' + encodeURIComponent(slug);
+    function ok(){
+      aaCopy.classList.add('is-ok'); aaCopy.querySelector('span').textContent = 'Skopiowano!';
+      clearTimeout(aaCopy._t); aaCopy._t = setTimeout(function(){ aaCopy.classList.remove('is-ok'); aaCopy.querySelector('span').textContent = 'Skopiuj link'; }, 2200);
+    }
+    function fallback(){
+      try{ var ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); ok(); }
+      catch(e){ window.prompt('Skopiuj link:', url); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok, fallback); } else fallback();
+  });
+
+  // ===== CZAS CZYTANIA + POSTĘP =====
+  function wordsIn(el){
+    if(!el) return 0;
+    var c = el.cloneNode(true);
+    c.querySelectorAll('style,script,svg').forEach(function(x){ x.remove(); });
+    var t = (c.textContent || '').trim();
+    return t ? t.split(/\s+/).length : 0;
+  }
+  var RMIN = 0;
+  function articleExtras(a){
+    var content = document.getElementById('artContent');
+    RMIN = (a && a.read_min) || Math.max(2, Math.round(wordsIn(content) / 170));
+    var b = document.getElementById('artBadges');
+    if(b){ var old = b.querySelector('.art-time'); if(old) old.remove(); b.insertAdjacentHTML('beforeend', '<span class="art-time">'+RMIN+' min czytania</span>'); }
+    paintReadBtn();
+    if(aaCopy){ aaCopy.classList.remove('is-ok'); aaCopy.querySelector('span').textContent = 'Skopiuj link'; }
+    updProg();
+  }
+  var rpFill = document.getElementById('rprogFill'), rpLbl = document.getElementById('rprogLbl'), rpRaf = 0;
+  var RP_MQ = window.matchMedia ? window.matchMedia('(min-width:1300px) and (min-height:620px)') : null;
+  function updProg(){
+    rpRaf = 0;
+    if(!rpFill || !document.body.classList.contains('art-open')) return;
+    var el = document.getElementById('artContent'); if(!el) return;
+    var r = el.getBoundingClientRect(), vh = window.innerHeight || 1;
+    var total = r.height - vh * 0.6;
+    var p = total > 0 ? (vh * 0.4 - r.top) / total : (r.bottom < vh ? 1 : 0);
+    p = Math.max(0, Math.min(1, p));
+    var pct = Math.round(p * 1000) / 10 + '%';
+    if(RP_MQ && RP_MQ.matches){ rpFill.style.height = pct; rpFill.style.width = ''; } else { rpFill.style.width = pct; rpFill.style.height = ''; }
+    if(rpLbl){
+      var left = Math.ceil(RMIN * (1 - p));
+      rpLbl.textContent = p >= 0.99 ? 'Koniec artykułu' : (p <= 0.01 ? RMIN + ' min czytania' : 'jeszcze ok. ' + Math.max(1, left) + ' min');
+    }
+  }
+  function queueProg(){ if(!rpRaf) rpRaf = requestAnimationFrame(updProg); }
+  window.addEventListener('scroll', queueProg, { passive:true });
+  window.addEventListener('resize', queueProg);
 
   function renderPager(pages){
     var pg=document.getElementById('pager'); if(!pg) return;
@@ -886,7 +1085,7 @@ AAAAAA==") no-repeat center/contain; }
     var old = new URLSearchParams(location.search).get('a');
     if(old){ try{ history.replaceState({slug:old}, '', '/nauka/'+encodeURIComponent(old)); }catch(e){} }
   })();
-  var FULL_COLS = 'slug,title,excerpt,body,cover_url,level,category,keywords,cta_link,cta_label,exercise_slug,published_at,sort_order';
+  var FULL_COLS = 'slug,title,excerpt,body,cover_url,level,category,keywords,cta_link,cta_label,exercise_slug,published_at,sort_order,read_min';
   function openArticle(slug, push){
     var a = ALL.find(function(x){ return x.slug===slug; });
     if((!a || a.body == null) && window.__EW_ARTICLE__ && window.__EW_ARTICLE__.slug===slug){
@@ -1070,6 +1269,7 @@ AAAAAA==") no-repeat center/contain; }
       : '<div class="art-cover-ph">EasyWonders</div>';
     renderPractice(a); applySub(a);
     document.body.classList.add('art-open'); renderRail(a);
+    articleExtras(a);
     document.title = a.title + ' | EasyWonders';
     listView.classList.add('hidden');
     if(listFoot) listFoot.classList.add('hidden');
@@ -1103,20 +1303,21 @@ AAAAAA==") no-repeat center/contain; }
   });
 
   sb.from('articles')
-    .select('slug,title,excerpt,cover_url,category,keywords')
+    .select('slug,title,excerpt,cover_url,category,keywords,read_min,published_at')
     .eq('published', true)
     .order('sort_order', { ascending:false })
     .order('published_at', { ascending:false })
     .then(function(res){
       if(res.error){ listMsg.className='empty'; listMsg.textContent='Nie udało się wczytać artykułów. Spróbuj odświeżyć stronę.'; return; }
       ALL = shuffleArticles(res.data || []);
+      renderCount();
       renderCatBar();
       var slug = currentSlug();
       if(slug && window.__EW_SSR__ === slug){
         // artykuł przyszedł już gotowy z serwera (adres /nauka/slug) - nie rysujemy go drugi raz,
         // dociągamy tylko kafelek "Wypróbuj!"
         var pre = window.__EW_ARTICLE__;
-        if(pre){ var ex = ALL.find(function(x){ return x.slug===pre.slug; }); if(ex){ for(var k in pre){ ex[k]=pre[k]; } } else ALL.push(pre); renderPractice(pre); applySub(pre); document.body.classList.add('art-open'); renderRail(pre); }
+        if(pre){ var ex = ALL.find(function(x){ return x.slug===pre.slug; }); if(ex){ for(var k in pre){ ex[k]=pre[k]; } } else ALL.push(pre); renderPractice(pre); applySub(pre); document.body.classList.add('art-open'); renderRail(pre); articleExtras(ex || pre); }
       } else if(slug){ openArticle(slug, false); } else { renderGrid(); }
     });
 })();
@@ -1212,7 +1413,9 @@ AAAAAA==") no-repeat center/contain; }
     try{ localStorage.setItem('ew_read_articles', JSON.stringify(r)); }catch(e){}
     paint();
     if(sbc){ sbc.auth.getSession().then(function(x){ if(x && x.data && x.data.session) return sbc.auth.updateUser({ data:{ read_articles: r } }); }).catch(function(){}); }
+    try{ window.dispatchEvent(new Event('ew-read-change')); }catch(e){}
   });
+  window.addEventListener('ew-read-change', paint);
   paint();
   window.addEventListener('popstate', paint);
   var ps = history.pushState;
