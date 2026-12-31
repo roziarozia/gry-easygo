@@ -303,7 +303,8 @@
     }).then(function(r){
       if(r.error) throw r.error;
       var t=r.data.totp, fid=r.data.id, qr=t.qr_code||'';
-      if(qr.indexOf('data:')!==0) qr='data:image/svg+xml;utf-8,'+encodeURIComponent(qr);
+      if(qr.indexOf('data:')===0){ var cm=qr.indexOf(','); var qb=qr.slice(cm+1); if(qb.indexOf('<')!==-1) qr=qr.slice(0,cm+1)+encodeURIComponent(qb); }
+      else qr='data:image/svg+xml;utf-8,'+encodeURIComponent(qr);
       mfaEl('<h2 style="font-family:Quicksand,sans-serif;margin:0 0 6px;font-size:19px;">Włącz logowanie dwuetapowe</h2>'
         +'<ol style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.55;color:#2a2730;"><li>Otwórz Google Authenticator i dodaj kod: „Zeskanuj kod QR”.</li><li>Zeskanuj ten kod:</li></ol>'
         +'<div style="text-align:center;margin:10px 0;"><img src="'+qr+'" alt="Kod QR" style="width:190px;height:190px;"></div>'
